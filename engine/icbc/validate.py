@@ -21,6 +21,7 @@ TYPES = ("Casualty", "Property Damage Only")
 
 def read_counts(path):
     seen, months = set(), set()
+    points = defaultdict(Counter)
     totals, blocks = Counter(), Counter()
     with gzip.open(path, 'rt', newline='') as file:
         for number, row in enumerate(csv.DictReader(file), 2):
@@ -38,14 +39,25 @@ def read_counts(path):
             seen.add(key)
             months.add((year, month))
             totals[flag, kind, year] += count
-            if flag == 'Road Segment' and kind == 'Casualty':
-                blocks[site] += count
+            if kind == 'Casualty':
+                points[lon, lat][flag, name] += count
+                if flag == 'Road Segment':
+                    blocks[site] += count
     expected = {(flag, kind, year): n for flag, series in EXPECTED.items()
                 for kind, counts in zip(TYPES, series)
                 for year, n in enumerate(counts, 2021)}
     if len(seen) != 79523 or len(months) != 60 or totals != expected:
         raise ValueError('Snapshot does not reconcile with source')
-    return blocks
+    return blocks, points
+
+
+def casualty_layer(points):
+    features = []
+    for coords, counts in sorted(points.items()):
+        descriptions = [f'{flag} · {name} ({n})' for (flag, name), n in sorted(counts.items())]
+        features.append(dict(type='Feature', geometry=dict(type='Point', coordinates=coords),
+                             properties=dict(count=sum(counts.values()), site=' / '.join(descriptions))))
+    return dict(type='FeatureCollection', features=features)
 
 
 def distance(geometry, lon, lat):
@@ -110,5 +122,9 @@ def candidates(blocks, roads):
 if __name__ == '__main__':
     roads = Path(sys.argv[1]) if len(sys.argv)>1 else HERE.parents[1]/'public/vancouver.geojson'
     output = Path(sys.argv[2]) if len(sys.argv)>2 else Path('candidates.geojson')
-    result = candidates(read_counts(HERE/'vancouver.csv.gz'), json.loads(roads.read_text()))
+    blocks, points = read_counts(HERE/'vancouver.csv.gz')
+    if len(sys.argv) > 3:
+        Path(sys.argv[3]).write_text(json.dumps(casualty_layer(points), ensure_ascii=False,
+                                               separators=(',', ':')))
+    result = candidates(blocks, json.loads(roads.read_text()))
     output.write_text(json.dumps(result, ensure_ascii=False, separators=(',', ':')))

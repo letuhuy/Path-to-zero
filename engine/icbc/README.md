@@ -56,3 +56,13 @@ SELECT "Year", "LocationFlag", "CrashType", SUM("CrashCount")
 FROM "Extract"."Extract" WHERE "Municipality" = 'VANCOUVER'
 GROUP BY 1,2,3 ORDER BY 1,2,3;
 ```
+
+## Published point layer
+
+From the repository root, rebuild the review file and the public point layer together.
+
+```sh
+python engine/icbc/validate.py public/vancouver.geojson engine/icbc/candidates.geojson public/icbc-2021-2025.geojson
+```
+
+On Kaggle pass a writable third output path for the points. The point export uses the validated source directly, independently of street matching. It sums 37,525 casualty crashes at 3,921 distinct published coordinates, retaining class and location subtotals in each popup. Mid-block coordinates are representative. No individual events or candidate street assignments were independently verified. Dot size groups counts into 1–4, 5–19 and 20+ crashes. The independent severity layer reads reviewed person counts only from the street dataset. Without those counts streets stay grey.
