@@ -1,0 +1,180 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+@import "maplibre-gl/dist/maplibre-gl.css";
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-obsidian: #070B14;
+  --color-midnight: #0C1220;
+  --color-panel: #11192A;
+  --color-hairline: #1E293B;
+}
+
+@layer base {
+  html, body {
+    font-family: var(--font-sans);
+    background-color: #070B14;
+    color: #F1F5F9;
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button, a, select, input, textarea {
+    outline-color: #38BDF8;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Luminous animated causal flow dashes */
+@keyframes flowDash {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+
+.animate-flow {
+  stroke-dasharray: 6 6;
+  animation: flowDash 1.4s linear infinite;
+}
+
+.animate-flow-slow {
+  stroke-dasharray: 8 10;
+  animation: flowDash 2.6s linear infinite;
+}
+
+@keyframes subtlePulse {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.22);
+  }
+}
+
+.node-pulse-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: subtlePulse 2.8s ease-in-out infinite;
+}
+
+/* Deep dark backdrop radial atmosphere */
+.atlas-backdrop {
+  background:
+    radial-gradient(ellipse 65% 55% at 50% 48%, rgba(30, 58, 138, 0.16) 0%, rgba(15, 23, 42, 0.08) 45%, rgba(7, 11, 20, 0) 100%),
+    radial-gradient(circle at 18% 82%, rgba(20, 83, 45, 0.12) 0%, transparent 38%),
+    radial-gradient(circle at 84% 18%, rgba(153, 27, 27, 0.12) 0%, transparent 35%),
+    #070B14;
+}
+
+/* Dark sleek scrollbars */
+.dark-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.dark-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.dark-scroll::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.35);
+  border-radius: 9999px;
+}
+.dark-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.55);
+}
+
+/* Hide scrollbars cleanly for mobile tab rail */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Sleek dark range slider */
+input[type="range"].atlas-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 9999px;
+  background: rgba(148, 163, 184, 0.25);
+  outline: none;
+}
+
+input[type="range"].atlas-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #38BDF8;
+  border: 2px solid #070B14;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
+  cursor: pointer;
+}
+
+input[type="range"].atlas-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #38BDF8;
+  border: 2px solid #070B14;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
+  cursor: pointer;
+}
+
+/* MapLibre dark controls & popup */
+.maplibregl-popup-content {
+  background: rgba(12, 18, 32, 0.96) !important;
+  border: 1px solid rgba(148, 163, 184, 0.2) !important;
+  color: #F1F5F9 !important;
+  border-radius: 0.5rem !important;
+  box-shadow: 0 14px 35px rgba(0, 0, 0, 0.6) !important;
+  padding: 0.875rem !important;
+  font-family: var(--font-sans) !important;
+}
+
+.maplibregl-ctrl-group {
+  background: rgba(12, 18, 32, 0.88) !important;
+  border: 1px solid rgba(148, 163, 184, 0.2) !important;
+  backdrop-filter: blur(8px);
+}
+
+.maplibregl-ctrl-group button {
+  filter: invert(0.92);
+}
+
+.maplibregl-ctrl-attrib {
+  background: rgba(7, 11, 20, 0.72) !important;
+  color: #94A3B8 !important;
+}
+
+.maplibregl-ctrl-attrib a {
+  color: #CBD5E1 !important;
+}
+
+/* Reduced motion compliance */
+@media (prefers-reduced-motion: reduce) {
+  .animate-flow,
+  .animate-flow-slow,
+  .node-pulse-ring {
+    animation: none !important;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

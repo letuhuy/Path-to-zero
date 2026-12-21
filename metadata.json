@@ -1,0 +1,6 @@
+{
+  "name": "Path to Zero",
+  "description": "A multi-city Vision Zero collision observatory piloting Calgary, Alberta with live City of Calgary open data, preventability analysis, and interconnected systems views.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
