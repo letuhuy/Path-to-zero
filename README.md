@@ -49,3 +49,7 @@ Copy `.env.example` to `.env` and set `GEMINI_API_KEY` to enable the optional se
 ## Zero-Cost Deployment
 
 Build static assets with `npm run build` (`dist/`), which can be hosted on GitHub Pages, Cloudflare Pages, Netlify, or Cloud Run. For the optional `/api/extract-atom` route, run `node server.ts` (or deploy as a minimal Node container).
+
+## Vancouver road map
+
+See the [Kaggle engine and dataset contract](engine/README.md). The default road view uses local City street geometry. Use Incident tools or the city selector for the existing observatory.

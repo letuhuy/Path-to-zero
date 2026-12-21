@@ -93,12 +93,12 @@ export const Header: React.FC<HeaderProps> = ({
             aria-label="Select pilot city"
             value={activeCity.id}
             onChange={(e) => onSelectCity(e.target.value)}
-            className="hidden sm:block rounded border border-white/15 bg-[#0C1220] px-2 py-1 font-mono text-[11px] text-slate-200 hover:border-sky-400/40 cursor-pointer"
+            className="max-sm:max-w-24 rounded border border-white/15 bg-[#0C1220] px-2 py-1 font-mono text-[11px] text-slate-200 hover:border-sky-400/40 cursor-pointer"
           >
             {CITY_CONFIGS.map((city) => (
               <option key={city.id} value={city.id}>
                 {city.shortName}
-                {city.status === 'expansion_ready' ? ' (adapter)' : ''}
+                {city.id !== 'vancouver' && city.status === 'expansion_ready' ? ' (adapter)' : ''}
               </option>
             ))}
           </select>

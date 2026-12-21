@@ -45,6 +45,7 @@ import { fetchCurrentCityWeather } from './lib/incidentEnrichment';
 import { assessIncidentPreventability } from './lib/preventability';
 import { Header } from './components/Header';
 import { OfflineBanner } from './components/PWAInstallButton';
+import { VancouverRoads } from './components/VancouverRoads';
 import { IncidentsObservatoryView } from './components/IncidentsObservatoryView';
 import { TreeOfObstaclesView } from './components/TreeOfObstaclesView';
 import { DynamicsView } from './components/DynamicsView';
@@ -85,13 +86,14 @@ function makeEmptyMeta(cityId: string): FeedStatusMetadata {
     historicalLoadedCount: 0,
     historicalLoadedCollisionCount: 0,
     usingCachedData: false,
-    dataSourceLabel: 'City of Calgary Open Data (4jah-h97u & 35ra-9556)',
+    dataSourceLabel: getCityConfig(cityId).attribution,
     sourceLastModifiedHeader: null,
     currentPageOffset: 0,
   };
 }
 
 export default function App() {
+  const [showRoads, setShowRoads] = useState(true);
   const [activeView, setActiveView] = useState<ViewId>('incidents');
   const [context, setContext] = useState<SharedSelectionContext>(DEFAULT_CONTEXT);
 
@@ -144,7 +146,7 @@ export default function App() {
     }
   }, []);
 
-  // Boot hydration from IndexedDB + initial live Calgary Socrata fetch
+  // Boot hydration from IndexedDB + initial city refresh
   useEffect(() => {
     let active = true;
     (async () => {
@@ -207,6 +209,7 @@ export default function App() {
 
   const handleSelectCity = useCallback(
     (cityId: string) => {
+      setShowRoads(true);
       setContext({ ...DEFAULT_CONTEXT, cityId });
       setLayers(null);
       setCurrentIncidents([]);
@@ -378,7 +381,15 @@ export default function App() {
       />
 
       <main className="relative flex-1 atlas-backdrop">
-        {activeView === 'incidents' && (
+        {activeView === 'incidents' && activeCity.id === 'vancouver' && (
+          <div className="flex items-center justify-center gap-4 py-2 text-sm">
+            <button className="aria-pressed:text-cyan-300" aria-pressed={showRoads} onClick={() => setShowRoads(true)}>Road harm</button>
+            <button className="aria-pressed:text-cyan-300" aria-pressed={!showRoads} onClick={() => setShowRoads(false)}>Incident tools</button>
+          </div>
+        )}
+        {activeView === 'incidents' && activeCity.id === 'vancouver' && showRoads ? (
+          <VancouverRoads />
+        ) : activeView === 'incidents' && (
           <IncidentsObservatoryView
             city={activeCity}
             currentIncidents={currentIncidents}
