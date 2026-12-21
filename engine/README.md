@@ -22,3 +22,5 @@ Append `--totals /kaggle/input/roads/totals.csv` only with reviewed, publishable
 A reviewer must establish severity definitions, completeness, deduplication and unambiguous segment assignment upstream. The script trusts the review flag and does no spatial inference. Omit ambiguous intersections and uncovered streets. Only provide zero with confirmed coverage. Unknown verified IDs, duplicate verified totals and mixed periods fail the run. Counts describe observed harm without adjusting for traffic exposure. Colours distinguish zero, one and two or more people. They do not estimate risk.
 
 No reviewed collision file accompanied this repository. All committed totals are null.
+
+[ICBC Vancouver crash validation and candidate matching](icbc/README.md) is separate from the KSI import.
