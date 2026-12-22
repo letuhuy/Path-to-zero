@@ -245,7 +245,7 @@ export const CITY_CONFIGS: CityConfig[] = [
   },
 ];
 
-export const DEFAULT_CITY_ID = 'calgary';
+export const DEFAULT_CITY_ID = 'vancouver';
 
 export function getCityConfig(cityId: string): CityConfig {
   return CITY_CONFIGS.find((c) => c.id === cityId) || CITY_CONFIGS[0];
