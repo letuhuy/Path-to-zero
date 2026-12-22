@@ -383,7 +383,7 @@ export default function App() {
       <main className="relative flex-1 atlas-backdrop">
         {activeView === 'incidents' && activeCity.id === 'vancouver' && (
           <div className="flex items-center justify-center gap-4 py-2 text-sm">
-            <button className="aria-pressed:text-cyan-300" aria-pressed={showRoads} onClick={() => setShowRoads(true)}>Road harm</button>
+            <button className="aria-pressed:text-cyan-300" aria-pressed={showRoads} onClick={() => setShowRoads(true)}>OSIN street map</button>
             <button className="aria-pressed:text-cyan-300" aria-pressed={!showRoads} onClick={() => setShowRoads(false)}>Incident tools</button>
           </div>
         )}

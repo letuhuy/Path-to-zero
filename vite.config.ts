@@ -18,7 +18,7 @@ export default defineConfig(() => {
           name: 'Path to Zero',
           short_name: 'PathToZero',
           description:
-            'Live traffic collision observatory piloting Calgary, Alberta to eliminate fatalities and serious injuries.',
+            'OSIN street intelligence in Vancouver and Path to Zero traffic safety tools.',
           theme_color: '#070B14',
           background_color: '#070B14',
           display: 'standalone',
