@@ -15,8 +15,8 @@ export default defineConfig(() => {
         includeAssets: ['icon.svg'],
         manifest: {
           id: '/',
-          name: 'Path to Zero',
-          short_name: 'PathToZero',
+          name: 'Open Street Intelligence Network',
+          short_name: 'OSIN',
           description:
             'OSIN street intelligence in Vancouver and Path to Zero traffic safety tools.',
           theme_color: '#070B14',

@@ -12,7 +12,7 @@ interface HeaderProps {
 }
 
 const TABS: { id: ViewId; label: string }[] = [
-  { id: 'incidents', label: 'Incidents' },
+  { id: 'incidents', label: 'Street map' },
   { id: 'obstacles', label: 'Obstacles' },
   { id: 'dynamics', label: 'Dynamics' },
   { id: 'institutions', label: 'Institutions' },
@@ -44,10 +44,11 @@ export const Header: React.FC<HeaderProps> = ({
       <div className="mx-auto flex h-full max-w-[1680px] items-center justify-between gap-3 px-3 sm:px-5">
         {/* Zone 1: Minimal luminous wordmark */}
         <button
+          title="Open Street Intelligence Network"
           onClick={() => onNavigate('incidents')}
           className="font-display text-sm sm:text-base font-bold tracking-tight text-white whitespace-nowrap shrink-0 cursor-pointer hover:text-sky-300 transition-colors"
         >
-          Path to Zero
+          OSIN
         </button>
 
         {/* Zone 2: Persistent 8-tab rail (horizontally scrollable on mobile) */}
