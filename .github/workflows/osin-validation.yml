@@ -25,6 +25,7 @@ jobs:
       - run: python -m pip install 'jsonschema[format]==4.23.0'
       - run: python engine/osin/check.py
       - run: bun install --frozen-lockfile
+      - run: python engine/osin/check_vancouver.py
       - run: bun run lint
       - run: bun run build
       - run: python engine/osin/check_static.py
