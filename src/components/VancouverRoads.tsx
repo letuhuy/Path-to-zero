@@ -1,12 +1,21 @@
+import { addMunicipalLayers, indexRequests, type MunicipalIndex, type RequestAtom } from '../osin/municipal';
+import { Passport, type Selection, type Street } from '../osin/Passport';
 import { useEffect, useRef, useState } from 'react';
-import { Map, NavigationControl, Popup, type GeoJSONSource } from 'maplibre-gl';
+import { Map as MapLibre, NavigationControl, Popup, type GeoJSONSource } from 'maplibre-gl';
 
 const grey = '#8995a4';
 const period = '2021–2025';
 
 export function VancouverRoads() {
   const container = useRef<HTMLDivElement>(null);
-  const [view, setView] = useState<{ map: Map; popup: Popup }>();
+  const [view, setView] = useState<{ map: MapLibre; popup: Popup }>();
+  const [problems, setProblems] = useState(false);
+  const [response, setResponse] = useState(false);
+  const [selection, select] = useState<Selection | null>(null);
+  const [municipal, setMunicipal] = useState<MunicipalIndex>();
+  const [failed, setFailed] = useState(false);
+  const streets = useRef(new Map<string, Street>());
+  const needCases = problems || response || !!selection;
   const [crashes, setCrashes] = useState(true);
   const [harm, setHarm] = useState(false);
   const [streetStatus, setStreetStatus] = useState('Loading streets…');
@@ -15,7 +24,7 @@ export function VancouverRoads() {
 
   useEffect(() => {
     const controller = new AbortController();
-    const map = new Map({
+    const map = new MapLibre({
       container: container.current!,
       bounds: [[-123.23, 49.195], [-123.02, 49.322]],
       fitBoundsOptions: { padding: 24 },
@@ -42,6 +51,11 @@ export function VancouverRoads() {
           'line-width': ['interpolate', ['linear'], ['zoom'], 9, 0.6, 13, 2, 17, 9],
           'line-color': grey,
         },
+      });
+      map.addLayer({
+        id: 'selection', type: 'line', source: 'streets',
+        filter: ['==', ['get', 'segment'], ''],
+        paint: { 'line-color': '#ffffff', 'line-width': 2, 'line-gap-width': 5 },
       });
       map.addLayer({
         id: 'casualties', type: 'circle', source: 'icbc',
@@ -74,6 +88,11 @@ export function VancouverRoads() {
           }
         }
         if (source === 'icbc' && total !== 37525) throw new Error();
+        if (source === 'streets') {
+          for (const { properties: p } of data.features) {
+            streets.current.set('ca.vancouver:street:' + p.segment, p);
+          }
+        }
         await map.getSource<GeoJSONSource>(source)!.setData(data);
         if (controller.signal.aborted) return;
         if (source === 'streets') {
@@ -97,9 +116,41 @@ export function VancouverRoads() {
   }, []);
 
   useEffect(() => {
+    const segment = selection?.kind === 'street' ? selection.id.split(':').pop() : '';
+    view?.map.setFilter('selection', ['==', ['get', 'segment'], segment ?? '']);
+  }, [selection, view]);
+
+  useEffect(() => {
+    if (!view || !needCases || municipal || failed) return;
+    const controller = new AbortController();
+    const { map } = view;
+    async function loadRequests() {
+      const result = await fetch('/osin/v1/vancouver311.json', { signal: controller.signal });
+      if (!result.ok) throw new Error();
+      const rows: RequestAtom[] = await result.json();
+      if (controller.signal.aborted) return;
+      if (rows.length !== 11165 || rows.some(r => r.observation.type !== 'service-request')) throw new Error();
+      const index = indexRequests(rows);
+      addMunicipalLayers(map, index);
+      setMunicipal(index);
+    }
+    loadRequests().catch(() => {
+      if (!controller.signal.aborted) setFailed(true);
+    });
+    return () => controller.abort();
+  }, [needCases, view, municipal, failed]);
+
+  useEffect(() => {
     if (!view) return;
     const { map, popup } = view;
     popup.remove();
+    const active: string[] = [];
+    if (municipal) {
+      map.setLayoutProperty('problems', 'visibility', problems ? 'visible' : 'none');
+      map.setLayoutProperty('response', 'visibility', response ? 'visible' : 'none');
+      if (problems) active.push('problems');
+      if (response) active.push('response');
+    }
     map.setLayoutProperty('casualties', 'visibility', crashes ? 'visible' : 'none');
     map.setPaintProperty('roads', 'line-color', harm
       ? ['case', ['==', ['get', 'ksi'], null], grey,
@@ -107,6 +158,15 @@ export function VancouverRoads() {
       : grey);
     const click = map.on('click', event => {
       const { x, y } = event.point;
+      if (active.length) {
+        const [report] = map.queryRenderedFeatures(event.point, { layers: active });
+        if (report) {
+          popup.remove();
+          select({ kind: 'site', id: report.properties.key });
+          return;
+        }
+      }
+      select(null);
       const [point] = crashes ? map.queryRenderedFeatures(event.point, { layers: ['casualties'] }) : [];
       if (point) {
         const { count, site } = point.properties;
@@ -118,25 +178,48 @@ export function VancouverRoads() {
       const [road] = map.queryRenderedFeatures([[x-4, y-4], [x+4, y+4]], { layers: ['roads'] });
       if (!road) return;
       const p = road.properties;
-      const detail = typeof p.ksi === 'number'
-        ? `${p.ksi} killed or seriously injured · ${p.period} · ${p.source}`
-        : 'No verified fatal or serious injury total';
-      popup.setLngLat(event.lngLat).setText(
-        (p.name || 'Unnamed segment') + (harm ? ' — ' + detail : '')
-      ).addTo(map);
+      popup.remove();
+      select({ kind: 'street', id: 'ca.vancouver:street:' + p.segment });
     });
     return () => click.unsubscribe();
-  }, [view, crashes, harm]);
+  }, [view, crashes, harm, municipal, problems, response]);
 
   return (
     <section className="flex h-[calc(100dvh-88px)] flex-col">
-      <div className="border-y border-white/10 px-4 py-2 text-xs">
-        <h1 className="text-base font-semibold">Vancouver · Historical collision harm</h1>
-        <div className="grid gap-2 py-2 md:grid-cols-2">
+      <div className="max-h-[45dvh] overflow-y-auto border-y border-white/10 bg-[#0b1525] px-4 py-2 text-xs">
+        <h1 className="text-base font-semibold">Vancouver <span className="ml-2 text-xs font-normal text-slate-400">Open Street Intelligence Network</span></h1>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 py-1">
+          <strong>311 · 2025</strong>
+          <label className="flex items-center gap-2 text-violet-300">
+            <input type="checkbox" checked={problems} onChange={e => {
+              setProblems(e.target.checked);
+              if (!e.target.checked && !response && selection?.kind === 'site') select(null);
+            }} />
+            Infrastructure problems
+          </label>
+          <label className="flex items-center gap-2">
+            <input type="checkbox" checked={response} onChange={e => {
+              setResponse(e.target.checked);
+              if (!e.target.checked && !problems && selection?.kind === 'site') select(null);
+            }} />
+            Municipal responsiveness
+          </label>
+          <button className="rounded border border-sky-400/40 px-2 py-1 text-sky-200" onClick={() => {
+            view?.popup.remove();
+            select({ kind: 'areas' });
+          }}>Compare areas</button>
+        </div>
+        {(problems || response) && <p role="status" className="text-slate-300">
+          {failed ? '311 data unavailable' : !municipal ? 'Loading 311 requests…' : <>
+            {problems && <span className="text-violet-300">● Reported problems · 4 request types · </span>}
+            {response && <>Median days to closure by location · <span className="text-blue-400">≤7</span> · <span className="text-amber-400">&gt;7–30</span> · <span className="text-rose-400">&gt;30</span> · Grey unknown. Repair unverified.</>}
+          </>}
+        </p>}
+        <div className="grid gap-2 py-1 md:grid-cols-2">
           <div>
             <label className="flex cursor-pointer items-center gap-2 font-semibold text-teal-300">
               <input type="checkbox" checked={crashes} onChange={e => setCrashes(e.target.checked)} />
-              Historical casualty crashes · ICBC {period}
+              Traffic safety · Casualty crashes · ICBC {period}
             </label>
             {crashes && <p role="status" className="mt-1 text-slate-300">{crashStatus}</p>}
           </div>
@@ -156,6 +239,8 @@ export function VancouverRoads() {
         <details className="text-slate-400">
           <summary className="cursor-pointer">Sources and limits · Select a dot or street for details</summary>
           <div className="max-h-24 overflow-auto py-1">
+            Contains information licensed under the Open Government Licence – Vancouver. City 311 covers potholes,
+            street lights out, sidewalk repairs and street repairs opened in 2025. Links use address and proximity.{' '}
             <a className="underline" href="https://public.tableau.com/app/profile/icbc/viz/LowerMainlandCrashes/LMDashboard">ICBC Lower Mainland Crashes</a>
             {' '}includes all injury severities. Locations are self-reported and mid-block points approximate.
             Parking lots, parked vehicles and crashes without usable coordinates are excluded.
@@ -164,7 +249,11 @@ export function VancouverRoads() {
           </div>
         </details>
       </div>
-      <div ref={container} className="min-h-0 flex-1" />
+      <div className="relative min-h-0 flex-1">
+        <div ref={container} className="h-full w-full" />
+        {selection && <Passport key={selection.kind + ('id' in selection ? selection.id : '')}
+          selection={selection} streets={streets.current} data={municipal} error={failed} select={select} harm={harm} />}
+      </div>
     </section>
   );
 }

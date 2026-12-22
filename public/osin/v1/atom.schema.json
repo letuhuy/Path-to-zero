@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OSIN empirical observation v1",
+  "type": "object",
+  "required": ["id","entity","location","timestamps","observation","relationships","evidence","provenance","uncertainty"],
+  "properties": {
+    "id": {"type":"string","minLength":1},
+    "entity": {"type":"string","minLength":1},
+    "location": {
+      "type":["array","null"], "minItems":2,"maxItems":2,
+      "prefixItems":[{"type":"number","minimum":-180,"maximum":180},{"type":"number","minimum":-90,"maximum":90}]
+    },
+    "timestamps": {
+      "type":"object","required":["start","end","updated"],
+      "properties":{"start":{"$ref":"#/$defs/time"},"end":{"$ref":"#/$defs/time"},"updated":{"$ref":"#/$defs/time"}}
+    },
+    "observation": {
+      "type":"object","required":["type"],
+      "properties":{"type":{"type":"string","minLength":1}},
+      "allOf":[
+        {"if":{"properties":{"type":{"const":"service-request"}}},
+         "then":{"required":["category","status","closureDays","firstResponseAt","verifiedResolutionAt","area","department","channel","closureReason"],
+          "properties":{
+            "category":{"type":"string"},"status":{"type":["string","null"]},
+            "area":{"type":["string","null"]},"closureReason":{"type":["string","null"]},
+            "department":{"type":["string","null"]},"channel":{"type":["string","null"]},
+            "closureDays":{"type":["integer","null"],"minimum":0},
+            "firstResponseAt":{"$ref":"#/$defs/time"},"verifiedResolutionAt":{"$ref":"#/$defs/time"}
+          }}},
+        {"if":{"properties":{"type":{"const":"casualty-crashes"}}},
+         "then":{"required":["count","site"],"properties":{"count":{"type":"integer","minimum":1},"site":{"type":"string"}}}}
+      ]
+    },
+    "relationships":{"type":"array","items":{"type":"object","required":["type","target"],
+      "properties":{"type":{"type":"string"},"target":{"type":"string"},"method":{"type":"string"},"distanceM":{"type":"number","minimum":0}}}},
+    "evidence":{"type":"string","minLength":1},
+    "provenance":{"type":"string","minLength":1},
+    "uncertainty":{"type":["string","null"]}
+  },
+  "$defs":{"time":{"anyOf":[{"type":"null"},{"type":"string","format":"date"},{"type":"string","format":"date-time"}]}}
+}

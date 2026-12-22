@@ -1,5 +1,7 @@
 # Path to Zero Vancouver
 
+**OSIN development branch** · [Open Street Intelligence Network guide and limitations](docs/OSIN.md) · [Architecture audit](docs/OSIN-audit.md) · [Data manifest](public/osin/v1/manifest.json)
+
 An open-source civic atlas mapping the physical, behavioural, technological, economic, political, and institutional obstacles standing between Vancouver (and eventually Greater Vancouver) and **Vision Zero**: zero traffic fatalities and serious injuries.
 
 ## Design & Scientific Integrity Principles
