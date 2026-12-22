@@ -168,7 +168,7 @@ export default function App() {
       if (persistedReports.length > 0) {
         const merged = new Map<string, CommunityReport>();
         INITIAL_COMMUNITY_REPORTS.forEach((r) => merged.set(r.id, r));
-        persistedReports.forEach((r) => merged.set(r.id, r));
+        persistedReports.filter(r => r.coordinates && r.coordinates[0] >= -123.28 && r.coordinates[0] <= -123.01 && r.coordinates[1] >= 49.19 && r.coordinates[1] <= 49.33).forEach((r) => merged.set(r.id, r));
         setReports(
           Array.from(merged.values()).sort(
             (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
@@ -179,7 +179,7 @@ export default function App() {
       if (persistedAtoms.length > 0) {
         const merged = new Map<string, EmpiricalAtom>();
         INITIAL_ATOMS.forEach((a) => merged.set(a.id, a));
-        persistedAtoms.forEach((a) => merged.set(a.id, a));
+        persistedAtoms.filter(a => a.municipalityId === 'vancouver').forEach((a) => merged.set(a.id, a));
         setAtoms(Array.from(merged.values()));
       }
 
@@ -353,7 +353,7 @@ export default function App() {
 
   const handleAddAtom = useCallback((atom: EmpiricalAtom) => {
     setAtoms((prev) => [atom, ...prev]);
-    void saveAtom(atom);
+    void saveAtom({...atom, municipalityId:'vancouver'});
   }, []);
 
   const handleImportDataset = useCallback(

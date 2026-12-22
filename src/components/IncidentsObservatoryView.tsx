@@ -629,11 +629,11 @@ export const IncidentsObservatoryView: React.FC<IncidentsObservatoryViewProps> =
 
   const apiErrorMessage =
     city.status !== 'active'
-      ? `${city.name} live feed adapter is ready for expansion and not yet activated. Switch back to Calgary for live collision data.`
+      ? 'Vancouver live incident data unavailable. Use OSIN street map for ICBC historical aggregates.'
       : feedMeta.currentError && feedMeta.historicalError
         ? feedMeta.usingCachedData
-          ? `Live API unreachable (${feedMeta.currentError}). Displaying last locally cached City of Calgary retrieval.`
-          : `Unable to reach City of Calgary Open Data (${feedMeta.currentError}). No demonstration records substituted.`
+          ? `Live API unreachable (${feedMeta.currentError}). Displaying last locally cached Vancouver retrieval.`
+          : `Unable to reach Vancouver Open Data (${feedMeta.currentError}). No demonstration records substituted.`
         : null;
 
   const renderFeedList = (compact?: boolean) => (
@@ -642,11 +642,11 @@ export const IncidentsObservatoryView: React.FC<IncidentsObservatoryViewProps> =
         <div className="p-5 text-xs text-slate-400 space-y-2">
           <p className="font-semibold text-slate-200">
             {timeRange === 'current'
-              ? 'No active collisions reported right now.'
-              : 'No collisions match the current filter.'}
+              ? 'No verified live collision feed available.'
+              : 'No individual collision records available for this filter.'}
           </p>
           <p>
-            Absence from the active feed does not mean a road hazard is resolved. Try expanding to Past 7 days or Past 30 days.
+            Historical aggregate collision locations are available on the OSIN street map. Missing data does not indicate safety.
           </p>
           {timeRange !== '30d' && (
             <button
@@ -734,7 +734,7 @@ export const IncidentsObservatoryView: React.FC<IncidentsObservatoryViewProps> =
             <button
               onClick={onRefresh}
               disabled={isRefreshing || city.status !== 'active'}
-              title="Refresh live City of Calgary feed"
+              title="Refresh live Vancouver feed"
               className="rounded-md border border-white/15 bg-white/5 p-2 text-slate-300 hover:bg-white/10 hover:text-white disabled:opacity-40 cursor-pointer"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin text-sky-400' : ''}`} />
@@ -960,7 +960,7 @@ export const IncidentsObservatoryView: React.FC<IncidentsObservatoryViewProps> =
               [
                 ['heatmap', 'Risk density heatmap', '#EF4444'],
                 ['speedLimits', 'Speed limits ≥50 km/h (2bwu-t32v)', '#F97316'],
-                ['ctrain', 'CTrain LRT stations (2axz-xm4q)', '#38BDF8'],
+                ['ctrain', 'Transit stations (not connected)', '#38BDF8'],
                 ['schools', 'Schools (fd9t-tdn2)', '#34D399'],
                 ['bikeways', 'On-street bikeways (jjqk-9b73)', '#22C55E'],
                 ['truckRoutes', 'Truck routes (yqm7-vj8i)', '#94A3B8'],

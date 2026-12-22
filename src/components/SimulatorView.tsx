@@ -108,7 +108,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = () => {
               Hypothetical demonstration model · Multiplicative overlap dampening (not a forecast)
             </p>
             <h1 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-white">
-              Alternative futures for Calgary
+              Alternative futures for Vancouver
             </h1>
           </div>
 
@@ -139,7 +139,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = () => {
               <p className="text-xs text-slate-400">annual severe-harm index (illustrative baseline)</p>
             </div>
             <div className="mt-6 border-t border-white/10 pt-3 text-xs text-slate-400">
-              Hypothetical scenario model demonstrating overlapping Safe Systems levers. Not an official Calgary fatality forecast.
+              Hypothetical scenario model demonstrating overlapping Safe Systems levers. Not an official Vancouver fatality forecast.
             </div>
           </div>
 

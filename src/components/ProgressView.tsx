@@ -11,7 +11,6 @@ import {
 } from 'recharts';
 import { Sparkles, X, CheckCircle2, AlertCircle } from 'lucide-react';
 import { AccountabilityProject, EmpiricalAtom, SharedSelectionContext } from '../types/schema';
-import { CALGARY_ANNUAL_ARCHIVE_COUNTS } from '../data/calgaryData';
 
 interface ProgressViewProps {
   projects: AccountabilityProject[];
@@ -57,13 +56,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
 
   const selected = projects.find((p) => p.id === selectedProjId) || projects[0];
 
-  const timelineData = CALGARY_ANNUAL_ARCHIVE_COUNTS.map((d) => ({
-    year: d.isPartialYear ? `${d.year}*` : String(d.year),
-    observed: d.archiveIncidents,
-    pedestrians: null as number | null,
-    projection: null as number | null,
-    target: d.year >= 2021 ? 4000 : null,
-  }));
+  const timelineData = [{year:'2021–2025', observed:37525, pedestrians:null, projection:null}];
 
   const handleExtract = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -97,10 +90,10 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="font-mono text-[11px] text-slate-400">
-              Calgary Traffic Incidents Archive (35ra-9556) · 2016–2026 (*) partial years · Camera-derived disruptions (not official fatalities)
+              ICBC Vancouver · 2021–2025 aggregate casualty crashes · Annual trend unavailable
             </p>
             <h1 className="mt-0.5 font-display text-2xl sm:text-3xl font-bold text-white">
-              Calgary progress & commitments
+              Vancouver progress & commitments
             </h1>
           </div>
           <button
@@ -128,7 +121,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
                     color: '#F1F5F9',
                   }}
                 />
-                <Bar dataKey="observed" name="Annual fatalities" fill="#F43F5E" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="observed" name="Reported casualty crashes" fill="#F43F5E" radius={[3, 3, 0, 0]} />
                 <Bar dataKey="pedestrians" name="Pedestrians" fill="#38BDF8" radius={[3, 3, 0, 0]} />
                 <Line type="monotone" dataKey="projection" name="Illustrative projection*" stroke="#22C55E" strokeWidth={2.5} strokeDasharray="5 4" dot={{ r: 3, fill: '#22C55E' }} />
               </ComposedChart>

@@ -20,31 +20,31 @@ interface DynamicsViewProps {
 
 // Carefully arranged circular-orbital EMCT system layout for dramatic legible causal flow
 const SYSTEM_VARIABLES = [
-  { id: 'v-design', controllerId: 'ctrl-calgary-mobility', label: 'Road design & width', x: 185, y: 140 },
+  { id: 'v-design', controllerId: 'ctrl-vancouver-mobility', label: 'Road design & width', x: 185, y: 140 },
   { id: 'v-speed', controllerId: 'ctrl-drivers', label: 'Driving speed & behaviour', x: 430, y: 80 },
-  { id: 'v-weather', controllerId: 'ctrl-calgary-mobility', label: 'Snow, ice & darkness', x: 685, y: 140 },
+  { id: 'v-weather', controllerId: 'ctrl-vancouver-mobility', label: 'Snow, ice & darkness', x: 685, y: 140 },
   { id: 'v-volume', controllerId: 'ctrl-transit', label: 'Traffic & freight volume', x: 785, y: 290 },
   { id: 'v-fatal', controllerId: 'ctrl-pedestrians', label: 'Collisions & harm', x: 675, y: 445 },
   { id: 'v-opinion', controllerId: 'ctrl-community', label: 'Community reports', x: 430, y: 505 },
-  { id: 'v-politics', controllerId: 'ctrl-calgary-council', label: 'Council decisions', x: 185, y: 445 },
-  { id: 'v-funding', controllerId: 'ctrl-calgary-council', label: 'Capital & SNIC budget', x: 95, y: 295 },
-  { id: 'v-enforce', controllerId: 'ctrl-alberta-gov', label: 'Automated enforcement', x: 430, y: 230 },
+  { id: 'v-politics', controllerId: 'ctrl-vancouver-council', label: 'Council decisions', x: 185, y: 445 },
+  { id: 'v-funding', controllerId: 'ctrl-vancouver-council', label: 'Capital & winter maintenance budget', x: 95, y: 295 },
+  { id: 'v-enforce', controllerId: 'ctrl-bc-gov', label: 'Automated enforcement', x: 430, y: 230 },
   { id: 'v-data', controllerId: 'ctrl-ems', label: 'Severity & trauma data', x: 430, y: 365 },
 ];
 
 const SYSTEM_FLOWS = [
-  { id: 'f1', source: 'v-design', target: 'v-speed', type: 'reinforcing' as const, documented: true, label: 'Wide arterials cue higher speeds', capacity: 'adaptability' as AdaptiveCapacity },
-  { id: 'f2', source: 'v-speed', target: 'v-fatal', type: 'reinforcing' as const, documented: true, label: 'Kinetic energy escalates lethality', capacity: 'external_regulation' as AdaptiveCapacity },
-  { id: 'f3', source: 'v-weather', target: 'v-fatal', type: 'reinforcing' as const, documented: true, label: 'Chinook freeze–thaw & darkness', capacity: 'external_regulation' as AdaptiveCapacity },
-  { id: 'f4', source: 'v-volume', target: 'v-fatal', type: 'reinforcing' as const, documented: true, label: 'Exposure drives crash frequency', capacity: 'external_regulation' as AdaptiveCapacity },
-  { id: 'f5', source: 'v-fatal', target: 'v-opinion', type: 'balancing' as const, documented: true, label: 'Harm sparks citizen reporting', capacity: 'adaptability' as AdaptiveCapacity },
+  { id: 'f1', source: 'v-design', target: 'v-speed', type: 'reinforcing' as const, documented: false, label: 'Wide arterials cue higher speeds', capacity: 'adaptability' as AdaptiveCapacity },
+  { id: 'f2', source: 'v-speed', target: 'v-fatal', type: 'reinforcing' as const, documented: false, label: 'Kinetic energy escalates lethality', capacity: 'external_regulation' as AdaptiveCapacity },
+  { id: 'f3', source: 'v-weather', target: 'v-fatal', type: 'reinforcing' as const, documented: false, label: 'winter freeze–thaw & darkness', capacity: 'external_regulation' as AdaptiveCapacity },
+  { id: 'f4', source: 'v-volume', target: 'v-fatal', type: 'reinforcing' as const, documented: false, label: 'Exposure drives crash frequency', capacity: 'external_regulation' as AdaptiveCapacity },
+  { id: 'f5', source: 'v-fatal', target: 'v-opinion', type: 'balancing' as const, documented: false, label: 'Harm sparks citizen reporting', capacity: 'adaptability' as AdaptiveCapacity },
   { id: 'f6', source: 'v-opinion', target: 'v-politics', type: 'balancing' as const, documented: false, label: 'Safety vs. throughput trade-offs', capacity: 'coordination' as AdaptiveCapacity },
-  { id: 'f7', source: 'v-politics', target: 'v-funding', type: 'broken' as const, documented: true, label: 'Budget backlog delays redesign', capacity: 'acquisition' as AdaptiveCapacity, breakNote: 'Vast suburban lane-km network competes for Safer Mobility retrofit dollars.' },
-  { id: 'f8', source: 'v-funding', target: 'v-design', type: 'balancing' as const, documented: true, label: 'Capital builds safer crossings', capacity: 'acquisition' as AdaptiveCapacity },
-  { id: 'f9', source: 'v-enforce', target: 'v-speed', type: 'broken' as const, documented: true, label: 'Alberta restricts photo radar', capacity: 'coordination' as AdaptiveCapacity, breakNote: 'Provincial Traffic Safety Act rules restrict corridor-wide automated speed enforcement.' },
-  { id: 'f10', source: 'v-fatal', target: 'v-data', type: 'broken' as const, documented: true, label: 'Camera-to-trauma severity gap', capacity: 'adaptability' as AdaptiveCapacity, breakNote: '35ra-9556 open feed lacks linked injury severity, speed, and TrafficCounts denominators.' },
-  { id: 'f11', source: 'v-data', target: 'v-politics', type: 'balancing' as const, documented: true, label: 'Assessment informs motions', capacity: 'coordination' as AdaptiveCapacity },
-  { id: 'f12', source: 'v-politics', target: 'v-enforce', type: 'broken' as const, documented: true, label: 'Statutory gate blocks local action', capacity: 'coordination' as AdaptiveCapacity, breakNote: 'Calgary Council cannot override provincial automated enforcement restrictions.' },
+  { id: 'f7', source: 'v-politics', target: 'v-funding', type: 'broken' as const, documented: false, label: 'Budget backlog delays redesign', capacity: 'acquisition' as AdaptiveCapacity, breakNote: 'Vast suburban lane-km network competes for Safer Mobility retrofit dollars.' },
+  { id: 'f8', source: 'v-funding', target: 'v-design', type: 'balancing' as const, documented: false, label: 'Capital builds safer crossings', capacity: 'acquisition' as AdaptiveCapacity },
+  { id: 'f9', source: 'v-enforce', target: 'v-speed', type: 'broken' as const, documented: false, label: 'Enforcement authority to verify', capacity: 'coordination' as AdaptiveCapacity, breakNote: 'Local legal constraints require verification.' },
+  { id: 'f10', source: 'v-fatal', target: 'v-data', type: 'broken' as const, documented: false, label: 'Camera-to-trauma severity gap', capacity: 'adaptability' as AdaptiveCapacity, breakNote: 'ICBC aggregate data open feed lacks linked injury severity, speed, and traffic counts denominators.' },
+  { id: 'f11', source: 'v-data', target: 'v-politics', type: 'balancing' as const, documented: false, label: 'Assessment informs motions', capacity: 'coordination' as AdaptiveCapacity },
+  { id: 'f12', source: 'v-politics', target: 'v-enforce', type: 'broken' as const, documented: false, label: 'Statutory gate blocks local action', capacity: 'coordination' as AdaptiveCapacity, breakNote: 'Verify provincial and municipal enforcement authority.' },
 ];
 
 export const DynamicsView: React.FC<DynamicsViewProps> = ({

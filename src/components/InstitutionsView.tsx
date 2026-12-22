@@ -30,12 +30,12 @@ const TIER_ORDER: { tier: ControllerNode['tier']; label: string; y: number }[] =
 ];
 
 const SANKEY_FLOWS = [
-  { from: 'Alberta Gov / TEC', to: 'City Council', kind: 'Authority', value: 38, color: '#38BDF8', y1: 110, y2: 120 },
-  { from: 'Alberta Gov / TEC', to: 'Calgary Police', kind: 'Authority', value: 26, color: '#F59E0B', y1: 185, y2: 265 },
-  { from: 'Alberta TEC / Grants', to: 'Calgary Mobility', kind: 'Funding', value: 32, color: '#22C55E', y1: 315, y2: 225 },
-  { from: 'City Council', to: 'Calgary Mobility', kind: 'Funding', value: 42, color: '#22C55E', y1: 155, y2: 210 },
-  { from: 'AHS EMS / Insurers', to: 'Calgary Mobility', kind: 'Information', value: 22, color: '#A78BFA', y1: 420, y2: 250 },
-  { from: 'Calgary Mobility', to: 'Safer Streets', kind: 'Design', value: 58, color: '#22C55E', y1: 230, y2: 235 },
+  { from: 'BC transportation ministry', to: 'City Council', kind: 'Authority', value: 38, color: '#38BDF8', y1: 110, y2: 120 },
+  { from: 'BC transportation ministry', to: 'Vancouver Police Department', kind: 'Authority', value: 26, color: '#F59E0B', y1: 185, y2: 265 },
+  { from: 'BC transportation ministry', to: 'Vancouver Engineering Services', kind: 'Funding', value: 32, color: '#22C55E', y1: 315, y2: 225 },
+  { from: 'City Council', to: 'Vancouver Engineering Services', kind: 'Funding', value: 42, color: '#22C55E', y1: 155, y2: 210 },
+  { from: 'BC Emergency Health Services / Insurers', to: 'Vancouver Engineering Services', kind: 'Information', value: 22, color: '#A78BFA', y1: 420, y2: 250 },
+  { from: 'Vancouver Engineering Services', to: 'Safer Streets', kind: 'Design', value: 58, color: '#22C55E', y1: 230, y2: 235 },
   { from: 'Community Reports', to: 'City Council', kind: 'Information', value: 20, color: '#F59E0B', y1: 495, y2: 170 },
   { from: 'Throughput / Friction', to: 'City Council', kind: 'Constraint', value: 28, color: '#F43F5E', y1: 545, y2: 188 },
 ];
@@ -47,7 +47,7 @@ export const InstitutionsView: React.FC<InstitutionsViewProps> = ({
 }) => {
   const [layout, setLayout] = useState<'network' | 'hierarchy' | 'sankey'>('network');
   const [capacityFilter, setCapacityFilter] = useState<AdaptiveCapacity | 'all'>('all');
-  const [selectedId, setSelectedId] = useState<string>(context.controllerId || 'ctrl-calgary-council');
+  const [selectedId, setSelectedId] = useState<string>(context.controllerId || 'ctrl-vancouver-council');
 
   const selected = CONTROLLERS.find((c) => c.id === selectedId) || CONTROLLERS[0];
 

@@ -34,22 +34,7 @@ interface CommunityViewProps {
   onNavigate: (view: ViewId) => void;
 }
 
-const NEIGHBOURHOODS = [
-  'Beltline',
-  'Downtown Commercial Core',
-  'Bridgeland / Riverside',
-  'Kensington / Sunnyside',
-  'Inglewood',
-  'Mission / Cliff Bungalow',
-  'Marlborough / NE',
-  'Bowness / Montgomery',
-  'Varsity / Brentwood',
-  'Altadore / Marda Loop',
-  'Forest Lawn',
-  'Seton / Auburn Bay',
-  'Tuscany / Rocky Ridge',
-  'Shawnessy / Somerset',
-];
+const NEIGHBOURHOODS = ['Downtown','West End','Kitsilano','Mount Pleasant','Grandview-Woodland','Kerrisdale','Marpole','Renfrew-Collingwood','Other Vancouver area'];
 
 export const CommunityView: React.FC<CommunityViewProps> = ({
   reports,
@@ -356,7 +341,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
             <div>
               <h2 className="font-display text-lg font-bold text-white">Local CSV / GeoJSON Importer</h2>
               <p className="text-xs text-slate-400 mt-0.5">
-                Import City of Calgary Open Data, TrafficCounts CSVs, or Alberta/Ottawa extracts directly into IndexedDB. Never report while driving.
+                Import City of Vancouver Open Data or ICBC extracts directly into IndexedDB. Never report while driving.
               </p>
               {importMsg && <p className="mt-1 text-xs text-emerald-400">{importMsg}</p>}
             </div>
@@ -437,7 +422,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
             <div className="flex items-center justify-between pt-1">
               <label className="flex items-center gap-1.5 text-slate-300 cursor-pointer">
                 <input type="checkbox" checked={consentGeo} onChange={(e) => setConsentGeo(e.target.checked)} className="accent-sky-400" />
-                <MapPin className="h-3.5 w-3.5" /> Pin to Calgary map
+                <MapPin className="h-3.5 w-3.5" /> Pin to Vancouver map
               </label>
               <label className="flex items-center gap-1 text-slate-300 cursor-pointer">
                 <Camera className="h-3.5 w-3.5" /> Photo

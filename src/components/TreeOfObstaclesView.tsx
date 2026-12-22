@@ -338,9 +338,9 @@ export const TreeOfObstaclesView: React.FC<TreeOfObstaclesViewProps> = ({
 
       {/* Quiet verified baseline anchor in top-right below zoom on wide screens */}
       <div className="pointer-events-none hidden xl:flex flex-col items-end absolute right-4 top-14 z-10 font-mono text-[11px] tabular-nums text-slate-400">
-        <span>Calgary archive (35ra-9556): <strong className="text-sky-300">66,818</strong> records</span>
+        <span>ICBC: <strong>37,525</strong> casualty crashes (2021–2025)</span>
         <span>2026 YTD incidents: <strong className="text-amber-300">7,978</strong></span>
-        <span>City of Calgary Open Data (unofficial)</span>
+        <span>Conceptual barriers · local estimates unvalidated</span>
       </div>
 
       {/* MODE 1: ORGANIC RADIAL BRANCHING TREE */}
@@ -349,7 +349,7 @@ export const TreeOfObstaclesView: React.FC<TreeOfObstaclesViewProps> = ({
           ref={svgRef}
           className="h-full w-full cursor-grab active:cursor-grabbing select-none"
           role="img"
-          aria-label="Interactive Tree of Obstacles preventing Calgary from achieving Vision Zero"
+          aria-label="Interactive Tree of Obstacles preventing Vancouver from achieving Vision Zero"
           onClick={(e) => {
             if (e.target === svgRef.current) setSelectedNodeId(null);
           }}
@@ -534,7 +534,7 @@ export const TreeOfObstaclesView: React.FC<TreeOfObstaclesViewProps> = ({
                         What stands between
                       </text>
                       <text textAnchor="middle" y={22} fill="#94A3B8" fontSize={7.8}>
-                        Calgary & zero deaths?
+                        Vancouver & zero deaths?
                       </text>
                     </>
                   ) : (
