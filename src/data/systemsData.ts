@@ -60,7 +60,7 @@ export const CONTROLLERS: ControllerNode[] = [
     resources: 'Transportation engineers, signal operations, roads maintenance fleets, GIS/open-data teams',
     authority: 'Crosswalks, LPIs, curb geometry, RRFBs, bikeways, local street lighting & maintenance',
     actions: ['Install leading pedestrian intervals & RRFBs', 'Build protected bike lanes', 'Deploy winter anti-icing'],
-    constraints: ['Vast suburban lane-kilometre network', 'Wide legacy arterial cross-sections', 'Missing injury linkage in camera feeds'],
+    constraints: ['Vast suburban lane-kilometre network', 'Wide legacy arterial cross-sections', 'Missing individual injury severity in public aggregates'],
     feedbackMechanisms: ['Before/after speed studies', 'Open Data portal releases', 'Post-collision site reviews'],
     primaryCapacity: 'adaptability',
   },
@@ -324,7 +324,7 @@ export const FEEDBACK_LOOPS: FeedbackLoop[] = [
     description:
       'Historical ICBC aggregates lack individual severity and causal factors.',
     steps: [
-      { stage: 'Collision observed on traffic camera', controllerId: 'ctrl-vancouver-mobility', status: 'active', note: 'Only historical aggregate sites are available in OSIN.' },
+      { stage: 'Collision recorded in historical data', controllerId: 'ctrl-vancouver-mobility', status: 'active', note: 'Only historical aggregate sites are available in OSIN.' },
       { stage: 'EMS/Police respond & document severity', controllerId: 'ctrl-ems', status: 'delayed', note: 'Privacy and institutional silos block real-time open linkage.' },
       { stage: 'Aggregate annual statistics published', controllerId: 'ctrl-ab-tec', status: 'broken', note: 'Multi-month or annual lag slows intersection redesign prioritization.' },
       { stage: 'Proactive street retrofit funded', controllerId: 'ctrl-vancouver-council', status: 'delayed', note: 'Funding prioritizes reactive congestion fixes over systemic safety.' },
@@ -342,7 +342,7 @@ export const FEEDBACK_LOOPS: FeedbackLoop[] = [
     steps: [
       { stage: 'High-speed arterial collisions cluster', controllerId: 'ctrl-drivers', status: 'active', note: 'Wide multi-lane corridors encourage excessive speed.' },
       { stage: 'Local Safer Mobility Plan targets speeds', controllerId: 'ctrl-vancouver-mobility', status: 'active', note: 'Local speed policy and effects require verification.' },
-      { stage: 'Provincial ATE rules constrain cameras', controllerId: 'ctrl-bc-gov', status: 'broken', note: 'Municipal authority cannot deploy corridor-wide automated speed control freely.' },
+      { stage: 'Provincial ATE rules constrain cameras', controllerId: 'ctrl-bc-gov', status: 'broken', note: 'Verify local statutory authority before drawing conclusions.' },
       { stage: 'Manual Vancouver Police Department patrol fills partial gap', controllerId: 'ctrl-cps', status: 'delayed', note: 'Patrol coverage cannot match continuous deterrence across vast network.' },
     ],
     nextResponsibleInstitution: 'Government of British Columbia & BC transportation ministry',

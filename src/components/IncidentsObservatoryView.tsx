@@ -959,12 +959,12 @@ export const IncidentsObservatoryView: React.FC<IncidentsObservatoryViewProps> =
             {(
               [
                 ['heatmap', 'Risk density heatmap', '#EF4444'],
-                ['speedLimits', 'Speed limits ≥50 km/h (2bwu-t32v)', '#F97316'],
+                ['speedLimits', 'Speed limits ≥50 km/h (not connected)', '#F97316'],
                 ['ctrain', 'Transit stations (not connected)', '#38BDF8'],
-                ['schools', 'Schools (fd9t-tdn2)', '#34D399'],
-                ['bikeways', 'On-street bikeways (jjqk-9b73)', '#22C55E'],
-                ['truckRoutes', 'Truck routes (yqm7-vj8i)', '#94A3B8'],
-                ['communities', 'Community boundaries (surr-xmvs)', '#64748B'],
+                ['schools', 'Schools (not connected)', '#34D399'],
+                ['bikeways', 'On-street bikeways (not connected)', '#22C55E'],
+                ['truckRoutes', 'Truck routes (not connected)', '#94A3B8'],
+                ['communities', 'Community boundaries (not connected)', '#64748B'],
                 ['communityReports', 'Community reports (amber)', '#F59E0B'],
               ] as [keyof typeof activeLayers, string, string][]
             ).map(([key, label, color]) => (
@@ -981,7 +981,7 @@ export const IncidentsObservatoryView: React.FC<IncidentsObservatoryViewProps> =
             ))}
             <p className="border-t border-white/10 pt-2 text-[10px] text-slate-500">
               <Database className="inline h-3 w-3 mr-1" />
-              Unofficial camera-derived feed; gaps may exist. Absence from feed ≠ resolved hazard.
+              No verified Vancouver live feed or contextual layers connected. Use historical street atlas evidence.
             </p>
           </div>
         )}

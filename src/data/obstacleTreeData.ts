@@ -223,7 +223,7 @@ export const OBSTACLE_TREE_ROOT: ObstacleTreeNode = {
         {
           id: 'leaf-40kmh-resolved',
           name: 'Residential speed management',
-          shortName: '40 km/h default',
+          shortName: 'Residential speed policy',
           kind: 'leaf',
           description: 'Potential Vancouver barrier requiring local evidence.',
           fatalities: null,
