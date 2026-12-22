@@ -1,5 +1,7 @@
 """Release checks on real data. jsonschema is needed only for this test."""
 import json
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 from collections import Counter
 from pathlib import Path
 from statistics import median
@@ -44,3 +46,23 @@ for name, feed in manifest['feeds'].items():
         assert len(records) == 11165 and sum(x['location'] is None for x in records) == 142
 print(len(ids), 'atoms,', len(times), 'durations, median', median(times),
       len({k[0] for k in linked}), 'streets,', sum(n > 1 for n in linked.values()), 'repeat groups')
+cases = json.loads((root/'vancouver311.json').read_bytes())
+# Independent City query grouped by service_request_type and status at acquisition.
+assert Counter((x['observation']['category'], x['observation']['status']) for x in cases) == {
+    ('Pothole Case', 'Close'): 3820, ('Pothole Case', 'Open'): 24,
+    ('Sidewalk Repair Case', 'Close'): 1882, ('Sidewalk Repair Case', 'Open'): 48,
+    ('Street Light Out Case', 'Close'): 3499, ('Street Light Out Case', 'Open'): 16,
+    ('Street Repair Case', 'Close'): 1808, ('Street Repair Case', 'Open'): 68,
+}
+for case in cases:
+    t = case['timestamps']
+    local_day = datetime.fromisoformat(t['start']).astimezone(ZoneInfo('America/Vancouver')).date()
+    assert local_day.year == 2025
+    days = case['observation']['closureDays']
+    if case['observation']['status'] == 'Open':
+        assert days is None and t['end'] is None
+    else:
+        assert days == (date.fromisoformat(t['end']) - local_day).days
+    assert len(case['relationships']) <= 1
+assert len(times) == 11009 and median(times) == 6
+assert sum(linked.values()) == 2472 and sum(n > 1 for n in linked.values()) == 284
