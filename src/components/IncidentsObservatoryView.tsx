@@ -876,17 +876,17 @@ export const IncidentsObservatoryView: React.FC<IncidentsObservatoryViewProps> =
       </aside>
 
       {/* Main dominant MapLibre Canvas */}
-      <div className="relative flex-1 h-full">
-        <div ref={mapContainerRef} className="h-full w-full" />
-
-        {/* Honest API unavailable / cache banner */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Keep feed warnings outside the map so they cannot cover playback controls. */}
         {apiErrorMessage && (
-          <div className="absolute left-3 right-14 top-3 z-20 flex items-center gap-2 rounded-lg border border-amber-400/40 bg-[#0A101E]/95 px-3.5 py-2 text-xs text-amber-200 backdrop-blur-md shadow-lg">
+          <div className="flex shrink-0 items-center gap-2 border-b border-amber-400/40 bg-[#0A101E]/95 px-3.5 py-2 text-xs text-amber-200 backdrop-blur-md shadow-lg">
             <AlertTriangle className="h-4 w-4 shrink-0" />
             <span>{apiErrorMessage}</span>
           </div>
         )}
 
+        <div className="relative min-h-0 flex-1">
+          <div ref={mapContainerRef} className="h-full w-full" />
         {/* Top-left floating mobile title (hidden on desktop) */}
         <div className="md:hidden absolute left-3 top-3 z-10 max-w-[75%] rounded-lg border border-white/10 bg-[#070B14]/85 px-3 py-2 backdrop-blur-md">
           <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-sky-400">PATH TO ZERO</p>
@@ -1089,6 +1089,7 @@ export const IncidentsObservatoryView: React.FC<IncidentsObservatoryViewProps> =
             {mobileSheetOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
           </button>
           {mobileSheetOpen && renderFeedList(true)}
+        </div>
         </div>
       </div>
 
