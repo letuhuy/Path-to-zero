@@ -1,3 +1,4 @@
+import { assetUrl } from '../lib/assetUrl';
 import { addMunicipalLayers, indexRequests, type MunicipalIndex, type RequestAtom } from '../osin/municipal';
 import { Passport, type Selection, type Street } from '../osin/Passport';
 import { useEffect, useRef, useState } from 'react';
@@ -102,10 +103,10 @@ export function VancouverRoads() {
           setCrashStatus(`${total.toLocaleString('en-CA')} crashes involving injury or death · Larger dots indicate more crashes`);
         }
       }
-      load('streets', '/vancouver.geojson').catch(() => {
+      load('streets', assetUrl('vancouver.geojson')).catch(() => {
         if (!controller.signal.aborted) setStreetStatus('Street data unavailable');
       });
-      load('icbc', '/icbc-2021-2025.geojson').catch(() => {
+      load('icbc', assetUrl('icbc-2021-2025.geojson')).catch(() => {
         if (!controller.signal.aborted) setCrashStatus('ICBC data unavailable');
       });
     });
@@ -125,7 +126,7 @@ export function VancouverRoads() {
     const controller = new AbortController();
     const { map } = view;
     async function loadRequests() {
-      const result = await fetch('/osin/v1/vancouver311.json', { signal: controller.signal });
+      const result = await fetch(assetUrl('osin/v1/vancouver311.json'), { signal: controller.signal });
       if (!result.ok) throw new Error();
       const rows: RequestAtom[] = await result.json();
       if (controller.signal.aborted) return;

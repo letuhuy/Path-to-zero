@@ -1,3 +1,4 @@
+import { assetUrl } from '../lib/assetUrl';
 import { useState } from 'react';
 import { group, summary, type MunicipalIndex, type RequestAtom } from './municipal';
 
@@ -85,7 +86,7 @@ export function Passport({ selection, streets, data, error, select, harm }: {
             })}
           </>}
         </>}
-      <a className="mt-3 block text-sky-300 underline" href="/osin/v1/manifest.json" target="_blank" rel="noreferrer">OSIN sources and data</a>
+      <a className="mt-3 block text-sky-300 underline" href={assetUrl('osin/v1/manifest.json')} target="_blank" rel="noreferrer">OSIN sources and data</a>
     </aside>
   );
 }

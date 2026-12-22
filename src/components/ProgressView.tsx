@@ -67,6 +67,10 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
       setExtractError('Provide at least 20 characters from council minutes or a report.');
       return;
     }
+    if (import.meta.env.VITE_OSIN_STATIC_ONLY === 'true') {
+      setExtractError('AI extraction requires an optional server. It is not available on the free static GitHub Pages deployment.');
+      return;
+    }
     setExtracting(true);
     try {
       const res = await fetch('/api/extract-atom', {
@@ -223,7 +227,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
                   Extract obstacles from council minutes
                 </h2>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Optional server-side assistant · Requires human verification before saving locally
+                  {import.meta.env.VITE_OSIN_STATIC_ONLY === 'true' ? 'Optional AI server not available on static hosting.' : 'Optional server-side assistant · Requires human verification before saving locally'}
                 </p>
               </div>
               <button onClick={() => setShowExtractor(false)} aria-label="Close modal" className="text-slate-400 hover:text-white cursor-pointer">

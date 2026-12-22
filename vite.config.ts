@@ -6,7 +6,9 @@ import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 
 export default defineConfig(() => {
+  const base = process.env.OSIN_BASE_PATH || '/';
   return {
+    base,
     plugins: [
       react(),
       tailwindcss(),
@@ -14,7 +16,7 @@ export default defineConfig(() => {
         registerType: 'autoUpdate',
         includeAssets: ['icon.svg'],
         manifest: {
-          id: '/',
+          id: base,
           name: 'Open Street Intelligence Network',
           short_name: 'OSIN',
           description:
@@ -22,11 +24,11 @@ export default defineConfig(() => {
           theme_color: '#070B14',
           background_color: '#070B14',
           display: 'standalone',
-          start_url: '/',
-          scope: '/',
+          start_url: base,
+          scope: base,
           icons: [
             {
-              src: '/icon.svg',
+              src: `${base}icon.svg`,
               sizes: 'any',
               type: 'image/svg+xml',
               purpose: 'any',

@@ -1,3 +1,4 @@
+import { assetUrl } from '../lib/assetUrl';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import {
@@ -34,8 +35,8 @@ import { PatternDiscoveryModal } from './PatternDiscoveryModal';
 
 maplibregl.setWorkerUrl(
   typeof window !== 'undefined'
-    ? new URL('/maplibre-gl-worker.js', window.location.origin).href
-    : '/maplibre-gl-worker.js'
+    ? new URL(assetUrl('maplibre-gl-worker.js'), window.location.origin).href
+    : assetUrl('maplibre-gl-worker.js')
 );
 
 interface IncidentsObservatoryViewProps {
