@@ -54,7 +54,7 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Zone 2: Persistent 8-tab rail (horizontally scrollable on mobile) */}
         <nav
           aria-label="Primary observatory views"
-          className="flex flex-1 items-center justify-start md:justify-center gap-0.5 sm:gap-1 overflow-x-auto no-scrollbar px-1"
+          className="flex min-w-0 flex-1 items-center justify-start gap-0.5 sm:gap-1 overflow-x-auto overflow-y-hidden no-scrollbar px-1"
         >
           {TABS.map((tab) => {
             const active = activeView === tab.id;
