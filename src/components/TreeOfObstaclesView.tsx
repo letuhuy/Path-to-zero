@@ -339,7 +339,7 @@ export const TreeOfObstaclesView: React.FC<TreeOfObstaclesViewProps> = ({
       {/* Quiet verified baseline anchor in top-right below zoom on wide screens */}
       <div className="pointer-events-none hidden xl:flex flex-col items-end absolute right-4 top-14 z-10 font-mono text-[11px] tabular-nums text-slate-400">
         <span>ICBC: <strong>37,525</strong> casualty crashes (2021–2025)</span>
-        <span>2026 YTD incidents: <strong className="text-amber-300">7,978</strong></span>
+        <span>Live incident feed: <strong className="text-amber-300">unavailable</strong></span>
         <span>Conceptual barriers · local estimates unavailable</span>
       </div>
 

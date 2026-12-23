@@ -61,6 +61,7 @@ export const Header: React.FC<HeaderProps> = ({
             return (
               <button
                 key={tab.id}
+                aria-pressed={active}
                 onClick={() => onNavigate(tab.id)}
                 className={`relative rounded px-2.5 sm:px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   active ? 'text-white bg-white/10' : 'text-slate-400 hover:text-slate-100 hover:bg-white/5'

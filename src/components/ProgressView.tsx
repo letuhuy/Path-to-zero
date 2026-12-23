@@ -101,10 +101,11 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
             </h1>
           </div>
           <button
+            disabled={import.meta.env.VITE_OSIN_STATIC_ONLY === 'true'}
             onClick={() => setShowExtractor(true)}
             className="inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-sky-200 hover:bg-white/10 cursor-pointer"
           >
-            <Sparkles className="h-3.5 w-3.5" /> Extract council minutes
+            <Sparkles className="h-3.5 w-3.5" /> {import.meta.env.VITE_OSIN_STATIC_ONLY === 'true' ? 'Council minutes extraction unavailable on static hosting' : 'Extract council minutes'}
           </button>
         </div>
 
@@ -192,6 +193,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
             <p className="text-slate-400">{selected.responsibleInstitution} · {selected.deadline}</p>
             <h2 className="mt-1 font-display text-lg font-bold text-white">{selected.title}</h2>
             <p className="mt-1.5 text-slate-300 leading-relaxed">{selected.announcedCommitment}</p>
+            <ul className="mt-2 space-y-1">{selected.supportingDocs.map(doc => <li key={doc.title}>{doc.url ? <a className="text-sky-300 underline" href={doc.url} target="_blank" rel="noopener noreferrer">{doc.title}</a> : doc.title}</li>)}</ul>
           </div>
           <div className="space-y-2">
             <div>

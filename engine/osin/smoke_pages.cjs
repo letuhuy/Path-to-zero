@@ -20,7 +20,21 @@ const assert = require('node:assert/strict');
     await page.getByText('11,165 requests', {exact:false}).waitFor({timeout:90000});
     const manifest = await page.request.get(new URL('osin/v1/manifest.json',base).href);
     assert(manifest.ok());
-    assert((await manifest.json()).feeds);
+    const metadata = await manifest.json();
+    assert(metadata.feeds);
+    assert((await page.request.get(new URL(metadata.streets, new URL('osin/v1/manifest.json',base)).href)).ok());
+    assert(await page.getByRole('checkbox',{name:'Fatal and serious injury harm'}).isDisabled());
+    await page.getByText('No verified street-level fatal or serious injury counts', {exact:false}).waitFor();
+    const nav = page.getByRole('navigation',{name:'Primary observatory views'});
+    for (const [tab, label] of [['Obstacles','Obstacle evidence'],['Dynamics','Feedback-loop evidence'],['Institutions','Institutional evidence'],['Solutions','Intervention evidence'],['Simulator','Scenario evidence'],['Progress','Progress evidence'],['Community','Community evidence']]) {
+      const button = nav.getByRole('button',{name:tab,exact:true});
+      await button.click();
+      assert.equal(await button.getAttribute('aria-pressed'),'true');
+      const notice = page.getByRole('complementary',{name:label});
+      await notice.waitFor();
+      assert.match(await notice.getByRole('link').getAttribute('href'), /^https:\/\//);
+      assert.equal(await page.getByText('7,978',{exact:true}).count(),0);
+    }
     const worker = await page.request.get(new URL('maplibre-gl-worker.js',base).href);
     assert(worker.ok());
     assert.match(worker.headers()['content-type'], /javascript/);

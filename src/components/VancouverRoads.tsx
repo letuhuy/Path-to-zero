@@ -236,13 +236,13 @@ export function VancouverRoads() {
           </div>
           <div>
             <label className="flex cursor-pointer items-center gap-2 font-semibold">
-              <input type="checkbox" disabled={mapUnavailable} checked={harm} onChange={e => setHarm(e.target.checked)} />
+              <input type="checkbox" disabled={mapUnavailable || !harmPeriod} checked={harm} onChange={e => setHarm(e.target.checked)} />
               Fatal and serious injury harm
             </label>
-            {harm && !streetStatus && <p role="status" className="mt-1 text-slate-300">
+            {(!harmPeriod || harm) && <p role="status" className="mt-1 text-slate-300">
               {harmPeriod ? <>People killed or seriously injured · {harmPeriod} · Grey unknown ·
                 <span className="text-sky-400"> 0 </span><span className="text-amber-400"> 1 </span>
-                <span className="text-rose-400"> 2+</span></> : 'No verified severity-specific totals. Grey roads indicate unknown harm.'}
+                <span className="text-rose-400"> 2+</span></> : <>No verified street-level fatal or serious injury counts in this release. Unknown is not zero. Use ICBC casualty crashes for all injury severities.{' '}<a className="underline text-sky-300" href="https://vancouver.ca/streets-transportation/collision-injury-data.aspx">City collision injury data</a></>}
             </p>}
           </div>
         </div>

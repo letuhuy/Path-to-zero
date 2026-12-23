@@ -82,7 +82,7 @@ export const OBSTACLE_TREE_ROOT: ObstacleTreeNode = {
       name: 'Infrastructure',
       shortName: 'Infrastructure',
       kind: 'branch',
-      description: 'Wide suburban arterials, expressway weave ramps, intersections, crossings, and winter-exposed bikeways.',
+      description: 'Arterial crossings, turning conflicts, intersections and bikeways; local risk requires validation.',
       fatalities: null,
       preventability: null,
       costEffectiveness: null,
@@ -129,7 +129,7 @@ export const OBSTACLE_TREE_ROOT: ObstacleTreeNode = {
             {
               id: 'leaf-16ave-17ave',
               name: 'Arterial crossings',
-              shortName: '16th & 17th Ave',
+              shortName: 'Arterial crossings',
               kind: 'leaf',
               description: 'Active pedestrian- and multi-vehicle collision corridors with turning conflicts and night-time exposure.',
               fatalities: null,
@@ -367,8 +367,8 @@ export const OBSTACLE_TREE_ROOT: ObstacleTreeNode = {
       children: [
         {
           id: 'leaf-ab-ate-block',
-          name: 'Provincial restrictions on photo radar',
-          shortName: 'ATE restrictions',
+          name: 'Automated enforcement authority',
+          shortName: 'Camera authority',
           kind: 'leaf',
           description: 'Potential Vancouver barrier requiring local evidence.',
           fatalities: null,
@@ -391,7 +391,7 @@ export const OBSTACLE_TREE_ROOT: ObstacleTreeNode = {
       name: 'Economics & funding',
       shortName: 'Funding',
       kind: 'branch',
-      description: 'Capital backlog across Vancouver’s large suburban lane-kilometre network and vehicle-dependent sprawl.',
+      description: 'Potential funding and staffing constraints for safer street design; local backlog and costs require validation.',
       fatalities: null,
       preventability: null,
       costEffectiveness: null,
@@ -479,7 +479,7 @@ export const OBSTACLE_TREE_ROOT: ObstacleTreeNode = {
         {
           id: 'leaf-city-prov-ramps',
           name: 'City–British Columbia ramp & interchange handoffs',
-          shortName: 'City–AB handoffs',
+          shortName: 'City–BC handoffs',
           kind: 'leaf',
           description: 'Potential Vancouver barrier requiring local evidence.',
           fatalities: null,
@@ -556,7 +556,7 @@ export const OBSTACLE_TREE_ROOT: ObstacleTreeNode = {
 // Cross-category causal connections rendered as optional arcs on the organic tree
 export const TREE_CROSS_LINKS: TreeCrossLink[] = [
   { source: 'leaf-winter-darkness', target: 'leaf-16ave-17ave', label: 'Long winter darkness heightens crossing conflict risk' },
-  { source: 'leaf-ab-ate-block', target: 'leaf-arterial-speed', label: 'Statutory limit blocks continuous arterial speed deterrence' },
+  { source: 'leaf-ab-ate-block', target: 'leaf-arterial-speed', label: 'Possible enforcement authority and coverage constraint' },
   { source: 'leaf-winter-ice', target: 'leaf-deerfoot-weaves', label: 'Freeze–thaw friction compounds merge braking shockwaves' },
   { source: 'leaf-trauma-linkage', target: 'leaf-capital-backlog', label: 'Missing severity weakens investment targeting' },
   { source: 'leaf-exposure-gap', target: 'cat-intersections', label: 'Raw counts omit exposure denominators' },
