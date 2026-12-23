@@ -377,7 +377,7 @@ export const CollisionExplorerDrawer: React.FC<CollisionExplorerDrawerProps> = (
               </div>
               {contextSummary.nearestSpeedLimitKmh !== null && (
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-400">Nearest posted speed (2bwu-t32v)</span>
+                  <span className="text-slate-400">Nearest posted speed (not connected)</span>
                   <span className="font-mono text-slate-200">
                     {contextSummary.nearestSpeedLimitKmh} km/h
                   </span>
@@ -403,7 +403,7 @@ export const CollisionExplorerDrawer: React.FC<CollisionExplorerDrawerProps> = (
               )}
               <p className="flex items-start gap-1.5 pt-1 text-[10px] text-slate-500">
                 <Info className="h-3 w-3 shrink-0 mt-0.5" />
-                Environmental & spatial proximity does NOT establish causation. Toggle City of Calgary layers on the map to load full proximity checks.
+                Environmental & spatial proximity does NOT establish causation. Toggle City of Vancouver layers on the map to load full proximity checks.
               </p>
             </div>
           )}

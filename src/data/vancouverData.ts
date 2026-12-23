@@ -1,8 +1,9 @@
+import { assetUrl } from '../lib/assetUrl';
 import { MapFeaturePoint, MunicipalityComparison } from '../types/schema';
 
-export const HERO_IMAGE = '/src/assets/images/vancouver_rain_crosswalk_1797756041137.jpg';
-export const BIKE_LANE_IMAGE = '/src/assets/images/vancouver_protected_bike_1797756041186.jpg';
-export const NIGHT_LIGHTING_IMAGE = '/src/assets/images/vancouver_night_lighting_1797756041690.jpg';
+export const HERO_IMAGE = assetUrl('src/assets/images/vancouver_rain_crosswalk_1797756041137.jpg');
+export const BIKE_LANE_IMAGE = assetUrl('src/assets/images/vancouver_protected_bike_1797756041186.jpg');
+export const NIGHT_LIGHTING_IMAGE = assetUrl('src/assets/images/vancouver_night_lighting_1797756041690.jpg');
 
 // Verified published anchor figures (VPD, City of Vancouver Transportation Snapshots, ICBC, BC Coroners Service)
 export const VERIFIED_SUMMARY = {

@@ -11,7 +11,6 @@ import {
 } from 'recharts';
 import { Sparkles, X, CheckCircle2, AlertCircle } from 'lucide-react';
 import { AccountabilityProject, EmpiricalAtom, SharedSelectionContext } from '../types/schema';
-import { CALGARY_ANNUAL_ARCHIVE_COUNTS } from '../data/calgaryData';
 
 interface ProgressViewProps {
   projects: AccountabilityProject[];
@@ -57,13 +56,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
 
   const selected = projects.find((p) => p.id === selectedProjId) || projects[0];
 
-  const timelineData = CALGARY_ANNUAL_ARCHIVE_COUNTS.map((d) => ({
-    year: d.isPartialYear ? `${d.year}*` : String(d.year),
-    observed: d.archiveIncidents,
-    pedestrians: null as number | null,
-    projection: null as number | null,
-    target: d.year >= 2021 ? 4000 : null,
-  }));
+  const timelineData = [{year:'2021–2025', observed:37525, pedestrians:null, projection:null}];
 
   const handleExtract = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -72,6 +65,10 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
     setSavedNotice(null);
     if (sourceText.trim().length < 20) {
       setExtractError('Provide at least 20 characters from council minutes or a report.');
+      return;
+    }
+    if (import.meta.env.VITE_OSIN_STATIC_ONLY === 'true') {
+      setExtractError('AI extraction requires an optional server. It is not available on the free static GitHub Pages deployment.');
       return;
     }
     setExtracting(true);
@@ -97,17 +94,18 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="font-mono text-[11px] text-slate-400">
-              Calgary Traffic Incidents Archive (35ra-9556) · 2016–2026 (*) partial years · Camera-derived disruptions (not official fatalities)
+              ICBC Vancouver · 2021–2025 aggregate casualty crashes · Annual trend unavailable
             </p>
             <h1 className="mt-0.5 font-display text-2xl sm:text-3xl font-bold text-white">
-              Calgary progress & commitments
+              Vancouver progress & commitments
             </h1>
           </div>
           <button
+            disabled={import.meta.env.VITE_OSIN_STATIC_ONLY === 'true'}
             onClick={() => setShowExtractor(true)}
             className="inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-sky-200 hover:bg-white/10 cursor-pointer"
           >
-            <Sparkles className="h-3.5 w-3.5" /> Extract council minutes
+            <Sparkles className="h-3.5 w-3.5" /> {import.meta.env.VITE_OSIN_STATIC_ONLY === 'true' ? 'Council minutes extraction unavailable on static hosting' : 'Extract council minutes'}
           </button>
         </div>
 
@@ -128,7 +126,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
                     color: '#F1F5F9',
                   }}
                 />
-                <Bar dataKey="observed" name="Annual fatalities" fill="#F43F5E" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="observed" name="Reported casualty crashes" fill="#F43F5E" radius={[3, 3, 0, 0]} />
                 <Bar dataKey="pedestrians" name="Pedestrians" fill="#38BDF8" radius={[3, 3, 0, 0]} />
                 <Line type="monotone" dataKey="projection" name="Illustrative projection*" stroke="#22C55E" strokeWidth={2.5} strokeDasharray="5 4" dot={{ r: 3, fill: '#22C55E' }} />
               </ComposedChart>
@@ -195,6 +193,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
             <p className="text-slate-400">{selected.responsibleInstitution} · {selected.deadline}</p>
             <h2 className="mt-1 font-display text-lg font-bold text-white">{selected.title}</h2>
             <p className="mt-1.5 text-slate-300 leading-relaxed">{selected.announcedCommitment}</p>
+            <ul className="mt-2 space-y-1">{selected.supportingDocs.map(doc => <li key={doc.title}>{doc.url ? <a className="text-sky-300 underline" href={doc.url} target="_blank" rel="noopener noreferrer">{doc.title}</a> : doc.title}</li>)}</ul>
           </div>
           <div className="space-y-2">
             <div>
@@ -230,7 +229,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
                   Extract obstacles from council minutes
                 </h2>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Optional server-side assistant · Requires human verification before saving locally
+                  {import.meta.env.VITE_OSIN_STATIC_ONLY === 'true' ? 'Optional AI server not available on static hosting.' : 'Optional server-side assistant · Requires human verification before saving locally'}
                 </p>
               </div>
               <button onClick={() => setShowExtractor(false)} aria-label="Close modal" className="text-slate-400 hover:text-white cursor-pointer">

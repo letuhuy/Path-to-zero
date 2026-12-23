@@ -12,7 +12,7 @@ interface HeaderProps {
 }
 
 const TABS: { id: ViewId; label: string }[] = [
-  { id: 'incidents', label: 'Incidents' },
+  { id: 'incidents', label: 'Street map' },
   { id: 'obstacles', label: 'Obstacles' },
   { id: 'dynamics', label: 'Dynamics' },
   { id: 'institutions', label: 'Institutions' },
@@ -44,22 +44,24 @@ export const Header: React.FC<HeaderProps> = ({
       <div className="mx-auto flex h-full max-w-[1680px] items-center justify-between gap-3 px-3 sm:px-5">
         {/* Zone 1: Minimal luminous wordmark */}
         <button
+          title="Open Street Intelligence Network"
           onClick={() => onNavigate('incidents')}
           className="font-display text-sm sm:text-base font-bold tracking-tight text-white whitespace-nowrap shrink-0 cursor-pointer hover:text-sky-300 transition-colors"
         >
-          Path to Zero
+          OSIN
         </button>
 
         {/* Zone 2: Persistent 8-tab rail (horizontally scrollable on mobile) */}
         <nav
           aria-label="Primary observatory views"
-          className="flex flex-1 items-center justify-start md:justify-center gap-0.5 sm:gap-1 overflow-x-auto no-scrollbar px-1"
+          className="flex min-w-0 flex-1 items-center justify-start gap-0.5 sm:gap-1 overflow-x-auto overflow-y-hidden no-scrollbar px-1"
         >
           {TABS.map((tab) => {
             const active = activeView === tab.id;
             return (
               <button
                 key={tab.id}
+                aria-pressed={active}
                 onClick={() => onNavigate(tab.id)}
                 className={`relative rounded px-2.5 sm:px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   active ? 'text-white bg-white/10' : 'text-slate-400 hover:text-slate-100 hover:bg-white/5'

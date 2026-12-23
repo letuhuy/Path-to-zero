@@ -1,3 +1,4 @@
+import { assetUrl } from '../lib/assetUrl';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import {
@@ -34,8 +35,8 @@ import { PatternDiscoveryModal } from './PatternDiscoveryModal';
 
 maplibregl.setWorkerUrl(
   typeof window !== 'undefined'
-    ? new URL('/maplibre-gl-worker.js', window.location.origin).href
-    : '/maplibre-gl-worker.js'
+    ? new URL(assetUrl('maplibre-gl-worker.js'), window.location.origin).href
+    : assetUrl('maplibre-gl-worker.js')
 );
 
 interface IncidentsObservatoryViewProps {
@@ -157,6 +158,7 @@ export const IncidentsObservatoryView: React.FC<IncidentsObservatoryViewProps> =
 }) => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
+  const [mapUnavailable, setMapUnavailable] = useState(false);
   const [mapReady, setMapReady] = useState(false);
 
   const [colorMode, setColorMode] = useState<ObservatoryColorMode>('preventability');
@@ -321,28 +323,35 @@ export const IncidentsObservatoryView: React.FC<IncidentsObservatoryViewProps> =
   // Initialize MapLibre once
   useEffect(() => {
     if (!mapContainerRef.current) return;
-    const map = new maplibregl.Map({
-      container: mapContainerRef.current,
-      style: {
-        version: 8,
-        sources: {
-          carto: {
-            type: 'raster',
-            tiles: [
-              'https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png',
-              'https://b.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png',
-              'https://c.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png',
-            ],
-            tileSize: 256,
-            attribution: '&copy; OpenStreetMap &copy; CARTO',
+    setMapUnavailable(false);
+    let map: maplibregl.Map;
+    try {
+      map = new maplibregl.Map({
+        container: mapContainerRef.current,
+        style: {
+          version: 8,
+          sources: {
+            carto: {
+              type: 'raster',
+              tiles: [
+                'https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png',
+                'https://b.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png',
+                'https://c.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png',
+              ],
+              tileSize: 256,
+              attribution: '&copy; OpenStreetMap &copy; CARTO',
+            },
           },
+          layers: [{ id: 'carto-dark', type: 'raster', source: 'carto' }],
         },
-        layers: [{ id: 'carto-dark', type: 'raster', source: 'carto' }],
-      },
-      center: city.center,
-      zoom: city.defaultZoom,
-      attributionControl: { compact: true },
-    });
+        center: city.center,
+        zoom: city.defaultZoom,
+        attributionControl: { compact: true },
+      });
+    } catch {
+      setMapUnavailable(true);
+      return;
+    }
 
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
 
@@ -629,11 +638,11 @@ export const IncidentsObservatoryView: React.FC<IncidentsObservatoryViewProps> =
 
   const apiErrorMessage =
     city.status !== 'active'
-      ? `${city.name} live feed adapter is ready for expansion and not yet activated. Switch back to Calgary for live collision data.`
+      ? 'Vancouver live incident data unavailable. Use OSIN street map for ICBC historical aggregates.'
       : feedMeta.currentError && feedMeta.historicalError
         ? feedMeta.usingCachedData
-          ? `Live API unreachable (${feedMeta.currentError}). Displaying last locally cached City of Calgary retrieval.`
-          : `Unable to reach City of Calgary Open Data (${feedMeta.currentError}). No demonstration records substituted.`
+          ? `Live API unreachable (${feedMeta.currentError}). Displaying last locally cached Vancouver retrieval.`
+          : `Unable to reach Vancouver Open Data (${feedMeta.currentError}). No demonstration records substituted.`
         : null;
 
   const renderFeedList = (compact?: boolean) => (
@@ -642,11 +651,11 @@ export const IncidentsObservatoryView: React.FC<IncidentsObservatoryViewProps> =
         <div className="p-5 text-xs text-slate-400 space-y-2">
           <p className="font-semibold text-slate-200">
             {timeRange === 'current'
-              ? 'No active collisions reported right now.'
-              : 'No collisions match the current filter.'}
+              ? 'No verified live collision feed available.'
+              : 'No individual collision records available for this filter.'}
           </p>
           <p>
-            Absence from the active feed does not mean a road hazard is resolved. Try expanding to Past 7 days or Past 30 days.
+            Historical aggregate collision locations are available on the OSIN street map. Missing data does not indicate safety.
           </p>
           {timeRange !== '30d' && (
             <button
@@ -734,7 +743,7 @@ export const IncidentsObservatoryView: React.FC<IncidentsObservatoryViewProps> =
             <button
               onClick={onRefresh}
               disabled={isRefreshing || city.status !== 'active'}
-              title="Refresh live City of Calgary feed"
+              title="Refresh live Vancouver feed"
               className="rounded-md border border-white/15 bg-white/5 p-2 text-slate-300 hover:bg-white/10 hover:text-white disabled:opacity-40 cursor-pointer"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin text-sky-400' : ''}`} />
@@ -887,6 +896,7 @@ export const IncidentsObservatoryView: React.FC<IncidentsObservatoryViewProps> =
 
         <div className="relative min-h-0 flex-1">
           <div ref={mapContainerRef} className="h-full w-full" />
+          {mapUnavailable && <div role="alert" className="absolute inset-0 flex items-center justify-center p-8 text-center text-slate-200">Interactive map unavailable. This map requires WebGL2 and graphics acceleration. The incident list and other sections remain available.</div>}
         {/* Top-left floating mobile title (hidden on desktop) */}
         <div className="md:hidden absolute left-3 top-3 z-10 max-w-[75%] rounded-lg border border-white/10 bg-[#070B14]/85 px-3 py-2 backdrop-blur-md">
           <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-sky-400">PATH TO ZERO</p>
@@ -959,12 +969,12 @@ export const IncidentsObservatoryView: React.FC<IncidentsObservatoryViewProps> =
             {(
               [
                 ['heatmap', 'Risk density heatmap', '#EF4444'],
-                ['speedLimits', 'Speed limits ≥50 km/h (2bwu-t32v)', '#F97316'],
-                ['ctrain', 'CTrain LRT stations (2axz-xm4q)', '#38BDF8'],
-                ['schools', 'Schools (fd9t-tdn2)', '#34D399'],
-                ['bikeways', 'On-street bikeways (jjqk-9b73)', '#22C55E'],
-                ['truckRoutes', 'Truck routes (yqm7-vj8i)', '#94A3B8'],
-                ['communities', 'Community boundaries (surr-xmvs)', '#64748B'],
+                ['speedLimits', 'Speed limits ≥50 km/h (not connected)', '#F97316'],
+                ['ctrain', 'Transit stations (not connected)', '#38BDF8'],
+                ['schools', 'Schools (not connected)', '#34D399'],
+                ['bikeways', 'On-street bikeways (not connected)', '#22C55E'],
+                ['truckRoutes', 'Truck routes (not connected)', '#94A3B8'],
+                ['communities', 'Community boundaries (not connected)', '#64748B'],
                 ['communityReports', 'Community reports (amber)', '#F59E0B'],
               ] as [keyof typeof activeLayers, string, string][]
             ).map(([key, label, color]) => (
@@ -981,7 +991,7 @@ export const IncidentsObservatoryView: React.FC<IncidentsObservatoryViewProps> =
             ))}
             <p className="border-t border-white/10 pt-2 text-[10px] text-slate-500">
               <Database className="inline h-3 w-3 mr-1" />
-              Unofficial camera-derived feed; gaps may exist. Absence from feed ≠ resolved hazard.
+              No verified Vancouver live feed or contextual layers connected. Use historical street atlas evidence.
             </p>
           </div>
         )}

@@ -1,3 +1,7 @@
+# OSIN — Open Street Intelligence Network
+
+**Vancouver pilot v0.1 (release candidate).** Path to Zero is the traffic safety module. See [OSIN data and limitations](docs/OSIN.md) and [release and hosting guide](docs/RELEASE.md).
+
 # Path to Zero Vancouver
 
 **OSIN development branch** · [Open Street Intelligence Network guide and limitations](docs/OSIN.md) · [Architecture audit](docs/OSIN-audit.md) · [Data manifest](public/osin/v1/manifest.json)

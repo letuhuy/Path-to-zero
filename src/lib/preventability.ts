@@ -87,7 +87,7 @@ export function assessIncidentPreventability(
       scientificEvidence:
         'ITF/OECD Safe Systems & FHWA CMF studies show leading pedestrian intervals, raised crossings, and curb extensions substantially reduce pedestrian/cyclist injury crashes.',
       localCircumstances: isMajorArterial
-        ? 'Wide multi-lane Calgary arterial corridor increases crossing exposure and turning conflict speed.'
+        ? 'Potential multi-lane arterial corridor increases crossing exposure and turning conflict speed.'
         : 'Vulnerable road user exposure reported in camera/dispatch feed.',
       missingInformation: [
         'Whether a marked crosswalk, RRFB, or bike signal was present',
@@ -95,7 +95,7 @@ export function assessIncidentPreventability(
       ],
       evidenceConfidence: 'strong',
       estimatedCostBand: isPedestrian ? '$80K–$450K per intersection' : '$0.8M–$3.5M per km',
-      responsibleInstitution: 'City of Calgary Mobility / Transportation',
+      responsibleInstitution: 'Vancouver Engineering Services',
       implementationFeasibility: 'moderate',
       controllerId: 'ctrl-calgary-mobility',
       obstacleBranchId: 'br-infrastructure',
@@ -114,7 +114,7 @@ export function assessIncidentPreventability(
         missingInformation: ['Existing luminaire lux levels and pole spacing'],
         evidenceConfidence: 'strong',
         estimatedCostBand: '$25K–$120K per crossing',
-        responsibleInstitution: 'City of Calgary Mobility / ENMAX Street Lighting',
+        responsibleInstitution: 'Vancouver Engineering Services (street lighting)',
         implementationFeasibility: 'high',
         controllerId: 'ctrl-calgary-mobility',
         obstacleBranchId: 'br-environment',
@@ -132,11 +132,11 @@ export function assessIncidentPreventability(
       targetOutcome: 'reduce_severity',
       scientificEvidence:
         'Highway Safety Manual & European motorway variable-speed evaluations consistently document reduced secondary rear-end and merge collisions.',
-      localCircumstances: 'Major Calgary expressway corridor with heavy peak-hour volume and winter braking distance sensitivity.',
+      localCircumstances: 'Potential merge conflict; local traffic and road conditions require verification.',
       missingInformation: ['Traffic queue length and exact ramp/weave lane configuration'],
       evidenceConfidence: 'moderate',
       estimatedCostBand: '$1.5M–$15M+ corridor segment',
-      responsibleInstitution: 'Alberta Transportation and Economic Corridors',
+      responsibleInstitution: 'BC transportation ministry',
       implementationFeasibility: 'low',
       controllerId: 'ctrl-ab-tec',
       obstacleBranchId: 'br-infrastructure',
@@ -159,7 +159,7 @@ export function assessIncidentPreventability(
       missingInformation: ['Posted vs. operating speed (85th percentile) at site', 'Signal phase history'],
       evidenceConfidence: isMajorArterial ? 'moderate' : 'emerging',
       estimatedCostBand: '$10K–$300K (signage/timing/automated enforcement)',
-      responsibleInstitution: 'City of Calgary Mobility / Alberta Transportation',
+      responsibleInstitution: 'Vancouver Engineering Services / BC transportation ministry',
       implementationFeasibility: 'moderate',
       controllerId: 'ctrl-calgary-mobility',
       obstacleBranchId: 'br-behaviour',
@@ -176,11 +176,11 @@ export function assessIncidentPreventability(
       targetOutcome: 'prevent_collision',
       scientificEvidence:
         'Northern-city road-safety studies document elevated friction-loss collisions during freeze-thaw transitions and early snowfalls.',
-      localCircumstances: 'Occurred during Calgary winter operating season (Nov–Mar); verify actual pavement status via historical weather.',
+      localCircumstances: 'Seasonal weather is not proof of pavement conditions; verify local observations.',
       missingInformation: ['Measured surface friction / plow pass timestamp'],
       evidenceConfidence: 'emerging',
       estimatedCostBand: 'Operating budget allocation',
-      responsibleInstitution: 'City of Calgary Mobility (Roads Maintenance) / Alberta TEC',
+      responsibleInstitution: 'Vancouver Engineering Services / BC transportation ministry',
       implementationFeasibility: 'high',
       controllerId: 'ctrl-calgary-mobility',
       obstacleBranchId: 'br-environment',
@@ -199,7 +199,7 @@ export function assessIncidentPreventability(
       missingInformation: ['Travel direction relative to solar azimuth'],
       evidenceConfidence: 'emerging',
       estimatedCostBand: '$5K–$20K per intersection',
-      responsibleInstitution: 'City of Calgary Mobility (Signal Operations)',
+      responsibleInstitution: 'Vancouver Engineering Services',
       implementationFeasibility: 'high',
       controllerId: 'ctrl-calgary-mobility',
       obstacleBranchId: 'br-environment',

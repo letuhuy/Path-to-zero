@@ -55,6 +55,25 @@ import { SimulatorView } from './components/SimulatorView';
 import { ProgressView } from './components/ProgressView';
 import { CommunityView } from './components/CommunityView';
 
+const VANCOUVER_EVIDENCE: Partial<Record<ViewId, { label: string; detail: string; source: string; url: string }>> = {
+  obstacles: {label: 'Obstacle evidence', detail: 'A conceptual systems map, not a measured ranking. Grey or unknown values are evidence gaps.', source: 'Vancouver Vision Zero Safe Mobility Plan', url: 'https://vancouver.ca/files/cov/vision-zero-safe-mobility-plan.pdf'},
+  dynamics: {label: 'Feedback-loop evidence', detail: 'Illustrative causal hypotheses; local loop strengths and delays are not measured.', source: 'Vancouver Vision Zero Safe Mobility Plan', url: 'https://vancouver.ca/files/cov/vision-zero-safe-mobility-plan.pdf'},
+  institutions: {label: 'Institutional evidence', detail: 'Proposed responsibilities and relationships; verify mandates and accountability before using this map operationally.', source: 'Vancouver Vision Zero Safe Mobility Plan', url: 'https://vancouver.ca/files/cov/vision-zero-safe-mobility-plan.pdf'},
+  solutions: {label: 'Intervention evidence', detail: 'Candidate interventions and illustrative model values, not verified local effects, costs or commitments.', source: 'Vancouver Vision Zero Safe Mobility Plan', url: 'https://vancouver.ca/files/cov/vision-zero-safe-mobility-plan.pdf'},
+  simulator: {label: 'Scenario evidence', detail: 'An exploratory model with assumed inputs, not a forecast of deaths, injuries or actual municipal spending.', source: 'Vancouver Vision Zero Safe Mobility Plan', url: 'https://vancouver.ca/files/cov/vision-zero-safe-mobility-plan.pdf'},
+  progress: {label: 'Progress evidence', detail: 'Historical casualty aggregate only; no validated project outcomes or annual fatality trend in the release.', source: 'City collision injury data', url: 'https://vancouver.ca/streets-transportation/collision-injury-data.aspx'},
+  community: {label: 'Community evidence', detail: 'Reports, imports and verification notes are stored on this device only. No shared reporting backend or seeded observations.', source: 'Vancouver Open Data', url: 'https://opendata.vancouver.ca/'},
+};
+
+function EvidenceNotice({view}: {view: ViewId}) {
+  const entry = VANCOUVER_EVIDENCE[view];
+  if (!entry) return null;
+  return <aside aria-label={entry.label} className="border-b border-sky-400/20 bg-sky-950/30 px-4 py-2 text-xs text-slate-200">
+    <strong>{entry.label}: </strong>{entry.detail}{' '}
+    <a className="text-sky-300 underline" href={entry.url} target="_blank" rel="noopener noreferrer">{entry.source}</a>
+  </aside>;
+}
+
 const DEFAULT_CONTEXT: SharedSelectionContext = {
   cityId: DEFAULT_CITY_ID,
   incidentId: null,
@@ -168,7 +187,7 @@ export default function App() {
       if (persistedReports.length > 0) {
         const merged = new Map<string, CommunityReport>();
         INITIAL_COMMUNITY_REPORTS.forEach((r) => merged.set(r.id, r));
-        persistedReports.forEach((r) => merged.set(r.id, r));
+        persistedReports.filter(r => r.coordinates ? r.coordinates[0] >= -123.28 && r.coordinates[0] <= -123.01 && r.coordinates[1] >= 49.19 && r.coordinates[1] <= 49.33 : ['Downtown','West End','Kitsilano','Mount Pleasant','Grandview-Woodland','Kerrisdale','Marpole','Renfrew-Collingwood','Other Vancouver area'].includes(r.neighbourhood)).forEach((r) => merged.set(r.id, r));
         setReports(
           Array.from(merged.values()).sort(
             (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
@@ -179,7 +198,7 @@ export default function App() {
       if (persistedAtoms.length > 0) {
         const merged = new Map<string, EmpiricalAtom>();
         INITIAL_ATOMS.forEach((a) => merged.set(a.id, a));
-        persistedAtoms.forEach((a) => merged.set(a.id, a));
+        persistedAtoms.filter(a => a.municipalityId === 'vancouver').forEach((a) => merged.set(a.id, a));
         setAtoms(Array.from(merged.values()));
       }
 
@@ -353,7 +372,7 @@ export default function App() {
 
   const handleAddAtom = useCallback((atom: EmpiricalAtom) => {
     setAtoms((prev) => [atom, ...prev]);
-    void saveAtom(atom);
+    void saveAtom({...atom, municipalityId:'vancouver'});
   }, []);
 
   const handleImportDataset = useCallback(
@@ -381,10 +400,11 @@ export default function App() {
       />
 
       <main className="relative flex-1 atlas-backdrop">
+        <EvidenceNotice view={activeView} />
         {activeView === 'incidents' && activeCity.id === 'vancouver' && (
           <div className="flex items-center justify-center gap-4 py-2 text-sm">
             <button className="aria-pressed:text-cyan-300" aria-pressed={showRoads} onClick={() => setShowRoads(true)}>OSIN street map</button>
-            <button className="aria-pressed:text-cyan-300" aria-pressed={!showRoads} onClick={() => setShowRoads(false)}>Incident tools</button>
+            <button className="aria-pressed:text-cyan-300" aria-pressed={!showRoads} onClick={() => setShowRoads(false)}>Path to Zero</button>
           </div>
         )}
         {activeView === 'incidents' && activeCity.id === 'vancouver' && showRoads ? (

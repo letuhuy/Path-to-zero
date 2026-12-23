@@ -132,7 +132,7 @@ export const PatternDiscoveryModal: React.FC<PatternDiscoveryModalProps> = ({
           <div className="flex items-start gap-2.5 rounded-lg border border-amber-400/30 bg-amber-500/10 p-3 text-xs text-amber-200">
             <Info className="h-4 w-4 shrink-0 mt-0.5" />
             <p>
-              Showing raw collision <strong>frequency</strong> from loaded City of Calgary camera-feed records. Frequency is not per-trip <strong>risk</strong> without corridor traffic/pedestrian exposure denominators (see Calgary TrafficCounts). Load older batches in the feed to expand seasonal coverage.
+              Showing raw collision <strong>frequency</strong> from loaded City of Vancouver camera-feed records. Frequency is not per-trip <strong>risk</strong> without corridor traffic/pedestrian exposure denominators (see Vancouver TrafficCounts). Load older batches in the feed to expand seasonal coverage.
             </p>
           </div>
 

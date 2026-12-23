@@ -34,22 +34,7 @@ interface CommunityViewProps {
   onNavigate: (view: ViewId) => void;
 }
 
-const NEIGHBOURHOODS = [
-  'Beltline',
-  'Downtown Commercial Core',
-  'Bridgeland / Riverside',
-  'Kensington / Sunnyside',
-  'Inglewood',
-  'Mission / Cliff Bungalow',
-  'Marlborough / NE',
-  'Bowness / Montgomery',
-  'Varsity / Brentwood',
-  'Altadore / Marda Loop',
-  'Forest Lawn',
-  'Seton / Auburn Bay',
-  'Tuscany / Rocky Ridge',
-  'Shawnessy / Somerset',
-];
+const NEIGHBOURHOODS = ['Downtown','West End','Kitsilano','Mount Pleasant','Grandview-Woodland','Kerrisdale','Marpole','Renfrew-Collingwood','Other Vancouver area'];
 
 export const CommunityView: React.FC<CommunityViewProps> = ({
   reports,
@@ -75,25 +60,28 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
   const [modeAffected, setModeAffected] = useState<TravelMode | 'all'>('pedestrian');
   const [description, setDescription] = useState('');
   const [consentGeo, setConsentGeo] = useState(false);
+  const [longitude, setLongitude] = useState('');
+  const [latitude, setLatitude] = useState('');
   const [photoDataUrl, setPhotoDataUrl] = useState<string | undefined>(undefined);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !description.trim()) return;
+    const lon = Number(longitude), lat = Number(latitude);
+    if (consentGeo && (!longitude.trim() || !latitude.trim() || !(lon >= -123.28 && lon <= -123.01 && lat >= 49.19 && lat <= 49.33))) return;
     onAddReport({
       id: `rep-${Date.now()}`,
       title: title.trim(),
       category,
       description: description.trim(),
       neighbourhood,
-      coordinates: consentGeo ? [-123.115, 49.261] : undefined,
+      coordinates: consentGeo ? [lon, lat] : undefined,
       createdAt: new Date().toISOString(),
-      weatherCondition: 'Overcast',
       modeAffected,
       photoDataUrl,
-      verificationCount: 1,
+      verificationCount: 0,
       contributorAlias: 'Local observer (device only)',
-      contributorQualityScore: 82,
+      contributorQualityScore: 0,
       status: 'unverified',
       comments: [],
       locationConsented: consentGeo,
@@ -101,6 +89,9 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
     setTitle('');
     setDescription('');
     setPhotoDataUrl(undefined);
+    setConsentGeo(false);
+    setLongitude('');
+    setLatitude('');
     setDrawerOpen(false);
   };
 
@@ -298,7 +289,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
                   <h3 className="mt-1 font-display text-base font-bold text-white">{rep.title}</h3>
                 </div>
                 <span className="text-xs font-mono text-amber-300 shrink-0">
-                  {rep.status} · Q{rep.contributorQualityScore}
+                  {rep.status}
                 </span>
               </div>
               <p className="mt-2 text-xs leading-relaxed text-slate-300">{rep.description}</p>
@@ -356,7 +347,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
             <div>
               <h2 className="font-display text-lg font-bold text-white">Local CSV / GeoJSON Importer</h2>
               <p className="text-xs text-slate-400 mt-0.5">
-                Import City of Calgary Open Data, TrafficCounts CSVs, or Alberta/Ottawa extracts directly into IndexedDB. Never report while driving.
+                Import City of Vancouver Open Data or ICBC extracts directly into IndexedDB. Never report while driving.
               </p>
               {importMsg && <p className="mt-1 text-xs text-emerald-400">{importMsg}</p>}
             </div>
@@ -369,7 +360,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
             {dataSources.map((src) => (
               <div key={src.id} className="rounded-lg border border-white/10 bg-[#0C1220]/85 p-4 text-xs">
                 <p className="text-[10px] text-sky-300 font-mono">{src.organization}</p>
-                <p className="mt-1 font-display text-sm font-bold text-white">{src.name}</p>
+                <p className="mt-1 font-display text-sm font-bold text-white"><a href={src.url} className="text-sky-300 underline" target="_blank" rel="noopener noreferrer">{src.name}</a></p>
                 <p className="mt-1.5 text-slate-400">{src.limitations}</p>
                 <p className="mt-2 text-[10px] text-slate-500">{src.licence} · {src.reportingPeriod}</p>
               </div>
@@ -437,7 +428,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
             <div className="flex items-center justify-between pt-1">
               <label className="flex items-center gap-1.5 text-slate-300 cursor-pointer">
                 <input type="checkbox" checked={consentGeo} onChange={(e) => setConsentGeo(e.target.checked)} className="accent-sky-400" />
-                <MapPin className="h-3.5 w-3.5" /> Pin to Calgary map
+                <MapPin className="h-3.5 w-3.5" /> Add exact report coordinates
               </label>
               <label className="flex items-center gap-1 text-slate-300 cursor-pointer">
                 <Camera className="h-3.5 w-3.5" /> Photo
@@ -455,6 +446,11 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
                 />
               </label>
             </div>
+            {consentGeo && <div className="grid grid-cols-2 gap-2">
+              <label>Longitude<input className="w-full rounded bg-white/10 px-2 py-1" type="number" step="any" min="-123.28" max="-123.01" required value={longitude} onChange={e => setLongitude(e.target.value)} /></label>
+              <label>Latitude<input className="w-full rounded bg-white/10 px-2 py-1" type="number" step="any" min="49.19" max="49.33" required value={latitude} onChange={e => setLatitude(e.target.value)} /></label>
+              <p className="col-span-2 text-slate-400">Enter the location of the observation, not your current location. Leave unchecked for a neighbourhood-only report.</p>
+            </div>}
             <button type="submit" className="w-full rounded bg-amber-400 py-2 font-semibold text-slate-950 hover:bg-amber-300 cursor-pointer">
               Save observation locally
             </button>

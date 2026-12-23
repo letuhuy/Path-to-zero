@@ -84,7 +84,7 @@ def build(raw, public, output):
         raise ValueError('Identity collision. Review source records before publishing.')
     output.mkdir(exist_ok=True, parents=True)
     manifest = dict(version=1, city='ca.vancouver', crs='OGC:CRS84', schema='atom.schema.json',
-                    streetPrefix=PREFIX, streets='/vancouver.geojson', streetsSHA256=digest(roads.read_bytes()),
+                    streetPrefix=PREFIX, streets='../../vancouver.geojson', streetsSHA256=digest(roads.read_bytes()),
                     streetSource='https://opendata.vancouver.ca/explore/dataset/public-streets/',
                     feeds={})
     for name, records, path, source, licence in [

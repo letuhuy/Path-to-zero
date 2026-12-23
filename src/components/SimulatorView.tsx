@@ -108,7 +108,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = () => {
               Hypothetical demonstration model · Multiplicative overlap dampening (not a forecast)
             </p>
             <h1 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-white">
-              Alternative futures for Calgary
+              Alternative futures for Vancouver
             </h1>
           </div>
 
@@ -134,12 +134,12 @@ export const SimulatorView: React.FC<SimulatorViewProps> = () => {
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 items-stretch">
           <div className="lg:col-span-3 flex flex-col justify-between rounded-lg border border-rose-500/25 bg-[#0C1220]/80 p-5">
             <div>
-              <p className="text-[11px] font-medium text-rose-400">Current trajectory</p>
+              <p className="text-[11px] font-medium text-rose-400">Baseline assumption</p>
               <p className="mt-2 font-mono text-4xl font-bold tabular-nums text-white">13</p>
               <p className="text-xs text-slate-400">annual severe-harm index (illustrative baseline)</p>
             </div>
             <div className="mt-6 border-t border-white/10 pt-3 text-xs text-slate-400">
-              Hypothetical scenario model demonstrating overlapping Safe Systems levers. Not an official Calgary fatality forecast.
+              Hypothetical scenario model demonstrating overlapping Safe Systems levers. Not an official Vancouver fatality forecast.
             </div>
           </div>
 
@@ -165,8 +165,8 @@ export const SimulatorView: React.FC<SimulatorViewProps> = () => {
                     color: '#F1F5F9',
                   }}
                 />
-                <Area type="monotone" dataKey="current" name="Current trajectory" stroke="#F43F5E" strokeWidth={2} strokeDasharray="5 4" fill="none" />
-                <Area type="monotone" dataKey="bandHigh" name="Upper uncertainty" stroke="rgba(34,197,94,0.25)" fill="rgba(34,197,94,0.08)" />
+                <Area type="monotone" dataKey="current" name="Baseline assumption" stroke="#F43F5E" strokeWidth={2} strokeDasharray="5 4" fill="none" />
+                <Area type="monotone" dataKey="bandHigh" name="Illustrative upper scenario" stroke="rgba(34,197,94,0.25)" fill="rgba(34,197,94,0.08)" />
                 <Area type="monotone" dataKey="alt" name="Alternative policy scenario" stroke="#22C55E" strokeWidth={3} fill="url(#altGrad)" />
               </AreaChart>
             </ResponsiveContainer>
@@ -179,13 +179,13 @@ export const SimulatorView: React.FC<SimulatorViewProps> = () => {
                 {stats.remaining.toFixed(1)}
               </p>
               <p className="text-xs text-slate-300">
-                est. remaining deaths/yr ({stats.lowRem.toFixed(1)}–{stats.highRem.toFixed(1)} interval)
+                illustrative harm index ({stats.lowRem.toFixed(1)}–{stats.highRem.toFixed(1)} sensitivity range)
               </p>
             </div>
             <div className="mt-6 space-y-1 border-t border-white/10 pt-3 font-mono text-xs tabular-nums">
               <div className="flex justify-between">
-                <span className="text-slate-400">Prevented</span>
-                <span className="text-emerald-300">{stats.prevented.toFixed(1)}/yr ({stats.redPct.toFixed(0)}%)</span>
+                <span className="text-slate-400">Index reduction</span>
+                <span className="text-emerald-300">{stats.prevented.toFixed(1)} ({stats.redPct.toFixed(0)}%)</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-400">Envelope cost</span>
