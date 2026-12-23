@@ -158,6 +158,7 @@ export const IncidentsObservatoryView: React.FC<IncidentsObservatoryViewProps> =
 }) => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
+  const [mapUnavailable, setMapUnavailable] = useState(false);
   const [mapReady, setMapReady] = useState(false);
 
   const [colorMode, setColorMode] = useState<ObservatoryColorMode>('preventability');
@@ -322,28 +323,35 @@ export const IncidentsObservatoryView: React.FC<IncidentsObservatoryViewProps> =
   // Initialize MapLibre once
   useEffect(() => {
     if (!mapContainerRef.current) return;
-    const map = new maplibregl.Map({
-      container: mapContainerRef.current,
-      style: {
-        version: 8,
-        sources: {
-          carto: {
-            type: 'raster',
-            tiles: [
-              'https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png',
-              'https://b.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png',
-              'https://c.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png',
-            ],
-            tileSize: 256,
-            attribution: '&copy; OpenStreetMap &copy; CARTO',
+    setMapUnavailable(false);
+    let map: maplibregl.Map;
+    try {
+      map = new maplibregl.Map({
+        container: mapContainerRef.current,
+        style: {
+          version: 8,
+          sources: {
+            carto: {
+              type: 'raster',
+              tiles: [
+                'https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png',
+                'https://b.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png',
+                'https://c.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png',
+              ],
+              tileSize: 256,
+              attribution: '&copy; OpenStreetMap &copy; CARTO',
+            },
           },
+          layers: [{ id: 'carto-dark', type: 'raster', source: 'carto' }],
         },
-        layers: [{ id: 'carto-dark', type: 'raster', source: 'carto' }],
-      },
-      center: city.center,
-      zoom: city.defaultZoom,
-      attributionControl: { compact: true },
-    });
+        center: city.center,
+        zoom: city.defaultZoom,
+        attributionControl: { compact: true },
+      });
+    } catch {
+      setMapUnavailable(true);
+      return;
+    }
 
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
 
@@ -888,6 +896,7 @@ export const IncidentsObservatoryView: React.FC<IncidentsObservatoryViewProps> =
 
         <div className="relative min-h-0 flex-1">
           <div ref={mapContainerRef} className="h-full w-full" />
+          {mapUnavailable && <div role="alert" className="absolute inset-0 flex items-center justify-center p-8 text-center text-slate-200">Interactive map unavailable. This map requires WebGL2 and graphics acceleration. The incident list and other sections remain available.</div>}
         {/* Top-left floating mobile title (hidden on desktop) */}
         <div className="md:hidden absolute left-3 top-3 z-10 max-w-[75%] rounded-lg border border-white/10 bg-[#070B14]/85 px-3 py-2 backdrop-blur-md">
           <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-sky-400">PATH TO ZERO</p>

@@ -29,4 +29,20 @@ const assert = require('node:assert/strict');
   } finally {
     await browser.close();
   }
+  const fallback = await chromium.launch({args:['--disable-webgl','--disable-webgl2']});
+  try {
+    const page = await fallback.newPage({viewport:{width:1280,height:900}});
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto(base,{waitUntil:'domcontentloaded'});
+    await page.getByRole('heading',{name:'Interactive map unavailable'}).waitFor({timeout:30000});
+    await page.getByRole('button',{name:'Compare areas'}).click();
+    await page.getByText('11,165 requests',{exact:false}).waitFor({timeout:90000});
+    await page.getByRole('button',{name:'Path to Zero',exact:true}).click();
+    await page.getByText('Interactive map unavailable. This map requires WebGL2',{exact:false}).waitFor({timeout:30000});
+    assert.deepEqual(errors, []);
+    console.log('WebGL-disabled fallback: navigation and Vancouver 311 area comparison passed');
+  } finally {
+    await fallback.close();
+  }
 })().catch(error => { console.error(error); process.exitCode = 1; });

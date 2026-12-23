@@ -9,6 +9,7 @@ const period = '2021–2025';
 
 export function VancouverRoads() {
   const container = useRef<HTMLDivElement>(null);
+  const [mapUnavailable, setMapUnavailable] = useState(false);
   const [view, setView] = useState<{ map: MapLibre; popup: Popup }>();
   const [problems, setProblems] = useState(false);
   const [response, setResponse] = useState(false);
@@ -25,15 +26,24 @@ export function VancouverRoads() {
 
   useEffect(() => {
     const controller = new AbortController();
-    const map = new MapLibre({
-      container: container.current!,
-      bounds: [[-123.23, 49.195], [-123.02, 49.322]],
-      fitBoundsOptions: { padding: 24 },
-      style: {
-        version: 8, sources: {},
-        layers: [{ id: 'ground', type: 'background', paint: { 'background-color': '#091421' } }],
-      },
-    });
+    let map: MapLibre;
+    try {
+      map = new MapLibre({
+        container: container.current!,
+        bounds: [[-123.23, 49.195], [-123.02, 49.322]],
+        fitBoundsOptions: { padding: 24 },
+        style: {
+          version: 8, sources: {},
+          layers: [{ id: 'ground', type: 'background', paint: { 'background-color': '#091421' } }],
+        },
+      });
+    } catch {
+      controller.abort();
+      setMapUnavailable(true);
+      setStreetStatus('');
+      setCrashStatus('Interactive crash map unavailable on this device.');
+      return;
+    }
     map.addControl(new NavigationControl({ showCompass: false }));
     const popup = new Popup({ maxWidth: '280px' });
     map.on('load', () => {
@@ -122,9 +132,9 @@ export function VancouverRoads() {
   }, [selection, view]);
 
   useEffect(() => {
-    if (!view || !needCases || municipal || failed) return;
+    if ((!view && !mapUnavailable) || !needCases || municipal || failed) return;
     const controller = new AbortController();
-    const { map } = view;
+    const map = view?.map;
     async function loadRequests() {
       const result = await fetch(assetUrl('osin/v1/vancouver311.json'), { signal: controller.signal });
       if (!result.ok) throw new Error();
@@ -132,14 +142,14 @@ export function VancouverRoads() {
       if (controller.signal.aborted) return;
       if (rows.length !== 11165 || rows.some(r => r.observation.type !== 'service-request')) throw new Error();
       const index = indexRequests(rows);
-      addMunicipalLayers(map, index);
+      if (map) addMunicipalLayers(map, index);
       setMunicipal(index);
     }
     loadRequests().catch(() => {
       if (!controller.signal.aborted) setFailed(true);
     });
     return () => controller.abort();
-  }, [needCases, view, municipal, failed]);
+  }, [needCases, view, municipal, failed, mapUnavailable]);
 
   useEffect(() => {
     if (!view) return;
@@ -192,14 +202,14 @@ export function VancouverRoads() {
         <div className="flex flex-wrap items-center gap-x-5 gap-y-1 py-1">
           <strong>311 · 2025</strong>
           <label className="flex items-center gap-2 text-violet-300">
-            <input type="checkbox" checked={problems} onChange={e => {
+            <input type="checkbox" disabled={mapUnavailable} checked={problems} onChange={e => {
               setProblems(e.target.checked);
               if (!e.target.checked && !response && selection?.kind === 'site') select(null);
             }} />
             Infrastructure problems
           </label>
           <label className="flex items-center gap-2">
-            <input type="checkbox" checked={response} onChange={e => {
+            <input type="checkbox" disabled={mapUnavailable} checked={response} onChange={e => {
               setResponse(e.target.checked);
               if (!e.target.checked && !problems && selection?.kind === 'site') select(null);
             }} />
@@ -219,14 +229,14 @@ export function VancouverRoads() {
         <div className="grid gap-2 py-1 md:grid-cols-2">
           <div>
             <label className="flex cursor-pointer items-center gap-2 font-semibold text-teal-300">
-              <input type="checkbox" checked={crashes} onChange={e => setCrashes(e.target.checked)} />
+              <input type="checkbox" disabled={mapUnavailable} checked={crashes} onChange={e => setCrashes(e.target.checked)} />
               Traffic safety · Casualty crashes · ICBC {period}
             </label>
             {crashes && <p role="status" className="mt-1 text-slate-300">{crashStatus}</p>}
           </div>
           <div>
             <label className="flex cursor-pointer items-center gap-2 font-semibold">
-              <input type="checkbox" checked={harm} onChange={e => setHarm(e.target.checked)} />
+              <input type="checkbox" disabled={mapUnavailable} checked={harm} onChange={e => setHarm(e.target.checked)} />
               Fatal and serious injury harm
             </label>
             {harm && !streetStatus && <p role="status" className="mt-1 text-slate-300">
@@ -252,6 +262,11 @@ export function VancouverRoads() {
       </div>
       <div className="relative min-h-0 flex-1">
         <div ref={container} className="h-full w-full" />
+        {mapUnavailable && <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center text-slate-200">
+          <h2 className="text-lg font-semibold">Interactive map unavailable</h2>
+          <p>This map requires a WebGL2-capable browser with graphics acceleration enabled. You can still compare Vancouver areas and explore the other sections.</p>
+          <a className="text-sky-300 underline" href={assetUrl('osin/v1/manifest.json')}>View data sources and metadata</a>
+        </div>}
         {selection && <Passport key={selection.kind + ('id' in selection ? selection.id : '')}
           selection={selection} streets={streets.current} data={municipal} error={failed} select={select} harm={harm} />}
       </div>
